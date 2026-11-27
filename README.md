@@ -4,7 +4,7 @@
 
 **Satu aplikasi web untuk mengurus guru, gaji, kehadiran, siswa, nilai, hingga memantau kelas secara langsung dalam kampus 3D.**
 
-Dibuat untuk **SD Unggulan Muhammadiyah Kretek** · PHP 8.2+ · MySQL/MariaDB · Tanpa framework, tanpa Composer
+Dibuat untuk **SD,SMP Terbuka** · PHP 8.2+ · MySQL/MariaDB · Tanpa framework, tanpa Composer
 
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](#-pasang-di-komputer-sendiri)
 [![MySQL](https://img.shields.io/badge/MySQL-5.7%2B%20%2F%20MariaDB%2010.4%2B-4479A1?logo=mysql&logoColor=white)](#-pasang-di-komputer-sendiri)
