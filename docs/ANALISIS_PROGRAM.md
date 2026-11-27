@@ -1,6 +1,6 @@
 # Analisis Program Penggajian Guru dan Rancangan Pengembangan
 
-Sekolah: SD Unggulan Muhammadiyah Kretek · Dokumen ini ditulis dari dua sudut pandang: pemrogram (kualitas kode, keamanan, data) dan manajemen pendidikan (apakah sistem mencerminkan cara sekolah benar-benar bekerja).
+Sekolah: SD, SMP, SMA Terbuka · Dokumen ini ditulis dari dua sudut pandang: pemrogram (kualitas kode, keamanan, data) dan manajemen pendidikan (apakah sistem mencerminkan cara sekolah benar-benar bekerja).
 
 ## 1. Ringkasan
 

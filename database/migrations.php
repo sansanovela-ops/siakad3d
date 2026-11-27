@@ -212,7 +212,7 @@ SQL);
 
         $defaults = [
             // identitas sekolah
-            ['sekolah', 'nama_sekolah', 'SD Unggulan Muhammadiyah Kretek'],
+            ['sekolah', 'nama_sekolah', 'SD, SMP, SMA Terbuka'],
             ['sekolah', 'npsn', ''], ['sekolah', 'alamat_sekolah', ''], ['sekolah', 'kota', 'Bantul'],
             ['sekolah', 'telepon_sekolah', ''], ['sekolah', 'email_sekolah', ''],
             ['sekolah', 'nama_kepsek', ''], ['sekolah', 'nipm_kepsek', ''],
@@ -937,6 +937,12 @@ SQL, $sub);
             db_exec('INSERT IGNORE INTO pengaturan (kunci, nilai, kelompok) VALUES (?,?,?)', [$k, $v, $grp]);
         }
         $log[] = '  + tabel checkin_kelas + pengaturan check-in kelas';
+    },
+
+    '011_nama_sekolah_umum' => function (array &$log) {
+        // Nama bawaan lama diganti; nama yang sudah diubah admin tidak disentuh.
+        $n = db_exec("UPDATE pengaturan SET nilai = 'SD, SMP, SMA Terbuka' WHERE kunci = 'nama_sekolah' AND nilai = 'SD Unggulan Muhammadiyah Kretek'");
+        $log[] = '  + nama sekolah bawaan diperbarui menjadi "SD, SMP, SMA Terbuka" (bila belum diubah)';
     },
 ];
 

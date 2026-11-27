@@ -108,7 +108,7 @@ function seed_demo(?string $password = null): array
             $nm = ($lk ? $depanL : $depanP)[mt_rand(0, 11)] . ' ' . $belakang[mt_rand(0, 11)];
             $lahir = ($y0 - 6 - $t) . '-' . str_pad((string)mt_rand(1, 12), 2, '0', STR_PAD_LEFT) . '-' . str_pad((string)mt_rand(1, 28), 2, '0', STR_PAD_LEFT);
             db_exec('INSERT INTO siswa (nis, nisn, nama_siswa, jenis_kelamin, tempat_lahir, tgl_lahir, agama, alamat, nama_ayah, nama_ibu, no_hp_ortu, tgl_masuk) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
-                [(string)++$nis, '00' . mt_rand(10000000, 99999999), $nm, $lk ? 'L' : 'P', 'Bantul', $lahir, 'Islam', 'Kretek, Bantul, DIY', 'Bapak ' . $belakang[mt_rand(0, 11)], 'Ibu ' . $depanP[mt_rand(0, 11)], '0813' . mt_rand(10000000, 99999999), ($y0 - $t + 1) . '-07-15']);
+                [(string)++$nis, '00' . mt_rand(10000000, 99999999), $nm, $lk ? 'L' : 'P', 'Bantul', $lahir, 'Islam', 'Bantul, DIY', 'Bapak ' . $belakang[mt_rand(0, 11)], 'Ibu ' . $depanP[mt_rand(0, 11)], '0813' . mt_rand(10000000, 99999999), ($y0 - $t + 1) . '-07-15']);
             $idS = db_insert_id();
             db_exec('INSERT INTO siswa_kelas (id_siswa, id_kelas, id_ta, no_absen) VALUES (?,?,?,?)', [$idS, $kelas[$t], $idTa, $i]);
             db_exec("INSERT INTO mutasi_siswa (id_siswa, jenis, tanggal, dicatat_oleh) VALUES (?, 'Masuk', ?, NULL)", [$idS, ($y0 - $t + 1) . '-07-15']);

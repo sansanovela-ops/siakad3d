@@ -1,6 +1,6 @@
 {
-    "name": "sdm-muhammadiyah/sistem-penggajian-guru",
-    "description": "Sistem informasi penggajian, administrasi guru, presensi, dan SIAKAD sederhana untuk sekolah dasar",
+    "name": "sekolah-terbuka/sistem-penggajian-guru",
+    "description": "Sistem informasi penggajian, administrasi guru, presensi, dan SIAKAD sederhana untuk SD, SMP, dan SMA Terbuka",
     "type": "project",
     "require": {
         "php": ">=8.2",

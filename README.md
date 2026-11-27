@@ -4,7 +4,7 @@
 
 **Satu aplikasi web untuk mengurus guru, gaji, kehadiran, siswa, nilai, hingga memantau kelas secara langsung dalam kampus 3D.**
 
-Dibuat untuk **SD,SMP Terbuka** · PHP 8.2+ · MySQL/MariaDB · Tanpa framework, tanpa Composer
+Dibuat untuk **SD, SMP, SMA Terbuka** · PHP 8.2+ · MySQL/MariaDB · Tanpa framework, tanpa Composer
 
 [![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)](#-pasang-di-komputer-sendiri)
 [![MySQL](https://img.shields.io/badge/MySQL-5.7%2B%20%2F%20MariaDB%2010.4%2B-4479A1?logo=mysql&logoColor=white)](#-pasang-di-komputer-sendiri)
@@ -443,6 +443,6 @@ Struktur: `config/ includes/ database/ install/ pages/ reports/ api/ assets/ tes
 
 **[📲 Hubungi WhatsApp 0896-1270-0032](https://wa.me/6289612700032?text=Halo%2C%20saya%20ingin%20mencoba%20akun%20demo%20SIAKAD%203D)**
 
-<sub>Dibuat untuk SD Unggulan Muhammadiyah Kretek</sub>
+<sub>Dibuat untuk SD, SMP, SMA Terbuka</sub>
 
 </div>
