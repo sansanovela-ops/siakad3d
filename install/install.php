@@ -2,7 +2,7 @@
 /**
  * Installer / pembaruan skema.
  *
- * CLI : php install/install.php [--demo] [--admin-password=RAHASIA]
+ * CLI : php install/install.php [--demo] [--admin-password=RAHASIA] [--demo-password=RAHASIA]
  * Web : buka /install/index.php (hanya jalan bila belum ada akun pengguna sama sekali)
  *
  * Aman dijalankan berulang: hanya langkah migrasi yang belum pernah dijalankan yang dieksekusi.
@@ -32,14 +32,16 @@ function install_ensure_admin(?string $password = null): ?array
     return ['admin', $password];
 }
 
-function install_run(bool $demo = false, ?string $adminPassword = null, ?callable $out = null): array
+function install_run(bool $demo = false, ?string $adminPassword = null, ?callable $out = null, ?string $demoPassword = null): array
 {
     install_ensure_database();
     $log = migrate_run($out);
     $cred = install_ensure_admin($adminPassword);
+    $demoPass = null;
     if ($demo) {
         require_once dirname(__DIR__) . '/database/seed_demo.php';
-        $seed = seed_demo();
+        $seed = seed_demo($demoPassword);
+        $demoPass = $GLOBALS['SEED_DEMO_PASSWORD'] ?? null;
         if ($out) {
             foreach ($seed as $l) {
                 $out($l);
@@ -47,21 +49,28 @@ function install_run(bool $demo = false, ?string $adminPassword = null, ?callabl
         }
         $log = array_merge($log, $seed);
     }
-    return ['log' => $log, 'admin' => $cred];
+    return ['log' => $log, 'admin' => $cred, 'demo_password' => $demoPass];
 }
 
 if (PHP_SAPI === 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
     $demo = in_array('--demo', $argv, true);
     $pw = null;
+    $dpw = null;
     foreach ($argv as $a) {
         if (str_starts_with($a, '--admin-password=')) {
             $pw = substr($a, 17);
         }
+        if (str_starts_with($a, '--demo-password=')) {
+            $dpw = substr($a, 16);
+        }
     }
-    $res = install_run($demo, $pw, fn($m) => print($m . PHP_EOL));
+    $res = install_run($demo, $pw, fn($m) => print($m . PHP_EOL), $dpw);
     if ($res['admin']) {
         echo PHP_EOL . "Akun admin dibuat -> username: {$res['admin'][0]}  password: {$res['admin'][1]}" . PHP_EOL
             . "Anda akan diminta mengganti password saat login pertama." . PHP_EOL;
+    }
+    if (!empty($res['demo_password'])) {
+        echo PHP_EOL . "Sandi akun demo (admin tetap memakai sandi di atas; kepsek, guru1..guru10, siswa memakai sandi ini): {$res['demo_password']}" . PHP_EOL;
     }
     exit(0);
 }

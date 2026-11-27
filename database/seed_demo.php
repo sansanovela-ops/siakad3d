@@ -2,14 +2,15 @@
 /**
  * Data contoh (demo) untuk mencoba seluruh alur: SDM, presensi, payroll, SIAKAD.
  * Dipanggil oleh `php install/install.php --demo`. Hanya berjalan pada database yang belum berisi guru.
- * Semua akun demo berkata sandi: Demo#12345 (jangan dipakai di produksi).
+ * Sandi semua akun demo diberikan lewat parameter / opsi --demo-password, atau diacak bila kosong
+ * (tidak ada sandi bawaan di kode). Jangan dipakai di produksi.
  */
 require_once dirname(__DIR__) . '/includes/functions.php';
 require_once dirname(__DIR__) . '/includes/attendance.php';
 require_once dirname(__DIR__) . '/includes/siakad.php';
 require_once dirname(__DIR__) . '/includes/siswa.php';
 
-function seed_demo(): array
+function seed_demo(?string $password = null): array
 {
     $log = [];
     if ((int)db_val('SELECT COUNT(*) FROM guru') > 0) {
@@ -17,7 +18,9 @@ function seed_demo(): array
     }
     mt_srand(2026);
     $today = date('Y-m-d');
-    $pass = password_hash('Demo#12345', PASSWORD_DEFAULT);
+    $password = $password ?: substr(bin2hex(random_bytes(8)), 0, 12) . 'Aa#1';
+    $GLOBALS['SEED_DEMO_PASSWORD'] = $password;
+    $pass = password_hash($password, PASSWORD_DEFAULT);
 
     // ---------- master SDM ----------
     $jab = ['kepsek' => new_id('J', 2), 'kelas' => new_id('J', 2), 'mapel' => new_id('J', 2)];
@@ -58,7 +61,7 @@ function seed_demo(): array
         $guru[$uname] = $idG;
     }
     setting_set('nama_kepsek', $nama[0], 'sekolah');
-    $log[] = '  + ' . count($guru) . ' guru contoh dengan akun (kepsek, guru1..guru10; sandi Demo#12345)';
+    $log[] = '  + ' . count($guru) . ' guru contoh dengan akun (kepsek, guru1..guru10)';
 
     // komponen: wali kelas & sertifikasi
     $kom = array_column(db_all('SELECT id, kode FROM komponen_gaji'), 'id', 'kode');
@@ -219,7 +222,7 @@ function seed_demo(): array
     siswa_pastikan_barcode();
     $nAkun = 0;
     foreach ($siswaPerKelas as $t => $ids) {
-        foreach (array_slice($ids, 0, 2) as $idS) { // 2 akun contoh per kelas: username = NIS, sandi Demo#12345
+        foreach (array_slice($ids, 0, 2) as $idS) { // 2 akun contoh per kelas: username = NIS, sandi sama dengan sandi demo
             $s0 = db_one('SELECT id_siswa, nis FROM siswa WHERE id_siswa = ?', [$idS]);
             $u = new_id('U', 2);
             db_exec("INSERT INTO user (id_user, username, password, akses, must_change_password) VALUES (?,?,?, 'Siswa', 0)", [$u, $s0['nis'], $pass]);
@@ -235,7 +238,7 @@ function seed_demo(): array
             $nTugas++;
         }
     }
-    $log[] = "  + $nAkun akun siswa contoh (username = NIS, sandi Demo#12345), kode barcode semua siswa, $nTugas tugas";
-    $log[] = '  Demo siap: login admin / kepsek / guru1..guru10 / siswa (username = NIS mis. 26001; semua Demo#12345). Proses gaji bulan lalu untuk mencoba alur payroll.';
+    $log[] = "  + $nAkun akun siswa contoh (username = NIS, sandi sama dengan sandi demo), kode barcode semua siswa, $nTugas tugas";
+    $log[] = '  Demo siap: login admin / kepsek / guru1..guru10 / siswa (username = NIS mis. 26001; semuanya memakai sandi demo yang ditampilkan installer). Proses gaji bulan lalu untuk mencoba alur payroll.';
     return $log;
 }
