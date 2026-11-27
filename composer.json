@@ -1,0 +1,15 @@
+{
+    "name": "sdm-muhammadiyah/sistem-penggajian-guru",
+    "description": "Sistem informasi penggajian, administrasi guru, presensi, dan SIAKAD sederhana untuk sekolah dasar",
+    "type": "project",
+    "require": {
+        "php": ">=8.2",
+        "ext-mysqli": "*",
+        "ext-fileinfo": "*",
+        "ext-mbstring": "*"
+    },
+    "scripts": {
+        "test": "php tests/PayrollEngineTest.php",
+        "install-app": "php install/install.php"
+    }
+}

@@ -1,0 +1,23 @@
+# Konfigurasi lokal & rahasia (jangan di-commit)
+config/local.php
+.env
+.env.*
+
+# Berkas unggahan (dokumen guru, lampiran izin)
+/storage/
+
+# Dependensi (tidak lagi diperlukan; cetak PDF memakai Ctrl+P)
+/vendor/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Log, cadangan, sementara
+*.log
+*.bak
+*.old
+/cache/
+/tmp/
