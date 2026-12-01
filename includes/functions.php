@@ -73,6 +73,7 @@ if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/branding.php';
+require_once __DIR__ . '/xlsx.php';
 
 // Tangani exception yang tidak tertangkap: log detail, tampilkan pesan ramah di produksi.
 set_exception_handler(function (Throwable $e) {

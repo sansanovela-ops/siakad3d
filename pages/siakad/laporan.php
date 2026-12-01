@@ -68,13 +68,14 @@ switch ($r) {
 }
 
 if (($_GET['export'] ?? '') === 'csv') {
+    export_bersih();
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="laporan-' . $r . '.csv"');
     $o = fopen('php://output', 'w');
     fwrite($o, "\xEF\xBB\xBF");
-    fputcsv($o, $H);
+    fputcsv($o, $H, ',', '"', '');
     foreach ($R as $row) {
-        fputcsv($o, $row);
+        fputcsv($o, $row, ',', '"', '');
     }
     exit;
 }

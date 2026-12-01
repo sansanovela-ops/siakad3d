@@ -51,13 +51,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 if (($_GET['export'] ?? '') === 'csv') {
     $rows = db_all("SELECT r.*, g.nipm, g.nama_guru FROM guru g LEFT JOIN rekap_kehadiran r ON r.id_guru = g.id_guru AND r.bulan = ? AND r.tahun = ? WHERE g.status_aktif = 'Aktif' ORDER BY g.nama_guru", [$bln, $thn]);
+    export_bersih();
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="rekap-kehadiran-' . $thn . '-' . $bln . '.csv"');
     $o = fopen('php://output', 'w');
     fwrite($o, "\xEF\xBB\xBF");
-    fputcsv($o, ['NIPM', 'Nama', 'Hari kerja', 'Hadir', 'Terlambat', 'Alfa', 'Izin', 'Sakit', 'Cuti', 'Dinas', 'Sumber']);
+    fputcsv($o, ['NIPM', 'Nama', 'Hari kerja', 'Hadir', 'Terlambat', 'Alfa', 'Izin', 'Sakit', 'Cuti', 'Dinas', 'Sumber'], ',', '"', '');
     foreach ($rows as $r) {
-        fputcsv($o, [$r['nipm'], $r['nama_guru'], $r['hari_kerja'], $r['jml_hadir'], $r['jml_terlambat'], $r['jml_alfa'], $r['jml_izin'], $r['jml_sakit'], $r['jml_cuti'], $r['jml_dinas'], $r['sumber']]);
+        fputcsv($o, [$r['nipm'], $r['nama_guru'], $r['hari_kerja'], $r['jml_hadir'], $r['jml_terlambat'], $r['jml_alfa'], $r['jml_izin'], $r['jml_sakit'], $r['jml_cuti'], $r['jml_dinas'], $r['sumber']], ',', '"', '');
     }
     exit;
 }

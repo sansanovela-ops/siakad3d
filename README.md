@@ -126,9 +126,9 @@ Guru memotret suasana kelas lewat **Check-in Kelas** (kamera + lokasi wajib di a
 
 ### 📚 SIAKAD (akademik)
 * **Tahun ajaran & semester**, kelas dan wali kelas, mata pelajaran.
-* **Data siswa** (impor CSV, **edit**, **hapus satu**, dan **hapus semua** dengan konfirmasi ketat), detail siswa, **mutasi**, dan **naik kelas / kelulusan** massal.
+* **Data siswa**: **ekspor Excel (.xlsx)**, **template impor** Excel/CSV (kelas langsung ditempatkan), **edit**, **hapus satu**, dan **hapus semua** dengan konfirmasi ketat; detail siswa, **mutasi** (dengan rekap & unduh Excel), dan **naik kelas / kelulusan** massal.
 * **Penugasan mengajar** (JTM) dan **jadwal pelajaran dengan deteksi bentrok guru**.
-* **Presensi siswa** manual atau **scan kartu barcode/QR** (scanner USB/Bluetooth atau kamera HP).
+* **Presensi siswa** manual atau **scan kartu barcode/QR** (scanner USB/Bluetooth atau kamera HP), plus **rekap per hari & per minggu** yang dapat diunduh sebagai Excel.
 * **Kartu siswa** cetak per kelas, **akun siswa massal** dengan sandi sementara acak.
 * **Tugas** dari guru (dengan lampiran), **nilai** dengan bobot yang dapat diatur, dan **rapor cetak**.
 * **Kalender akademik** dan **laporan akademik**.

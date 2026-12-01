@@ -148,3 +148,182 @@ function siswa_hapus(?array $ids, ?string $status = null): int
         return $n;
     });
 }
+
+// ---------- Impor / ekspor data siswa ----------
+
+/** Kolom ekspor Excel/CSV (sama dengan format contoh dari pengguna; juga dapat diimpor kembali). */
+function siswa_kolom_ekspor(): array
+{
+    return ['nis', 'nisn', 'nama', 'jk', 'tempat_lahir', 'tgl_lahir', 'kelas', 'status', 'nama_ayah', 'nama_ibu', 'no_hp_ortu'];
+}
+
+/** Kolom template impor: kolom wajib + opsional. */
+function siswa_kolom_template(): array
+{
+    return ['nis', 'nisn', 'nama', 'jk', 'tempat_lahir', 'tgl_lahir', 'kelas', 'status', 'nama_ayah', 'nama_ibu', 'no_hp_ortu', 'nik', 'agama', 'alamat', 'tgl_masuk'];
+}
+
+/** Data siswa untuk ekspor, urut kelas lalu nama. */
+function siswa_baris_ekspor(): array
+{
+    $ta = ta_aktif();
+    $out = [];
+    foreach (db_all('SELECT s.*, k.nama_kelas FROM siswa s LEFT JOIN siswa_kelas sk ON sk.id_siswa = s.id_siswa AND sk.id_ta = ? LEFT JOIN kelas k ON k.id_kelas = sk.id_kelas ORDER BY k.tingkat IS NULL, k.tingkat, k.nama_kelas, s.nama_siswa', [$ta['id_ta'] ?? 0]) as $s) {
+        $out[] = [(string)$s['nis'], (string)$s['nisn'], $s['nama_siswa'], $s['jenis_kelamin'], (string)$s['tempat_lahir'], (string)$s['tgl_lahir'], (string)($s['nama_kelas'] ?? ''), $s['status'],
+            (string)$s['nama_ayah'], (string)$s['nama_ibu'], (string)$s['no_hp_ortu']];
+    }
+    return $out;
+}
+
+/** Berkas template impor (sheet contoh + sheet petunjuk berisi daftar kelas yang valid). */
+function siswa_sheet_template(): array
+{
+    $ta = ta_aktif();
+    $kelas = array_values(opsi_kelas($ta['id_ta'] ?? 0));
+    $contoh = [
+        ['26001', '0012345678', 'Contoh Siswa Satu', 'L', 'Bantul', '2018-05-21', $kelas[0] ?? '1A', 'Aktif', 'Bapak Contoh', 'Ibu Contoh', '081234567890', '', 'Islam', 'Jl. Contoh No. 1', date('Y-m-d')],
+        ['26002', '0012345679', 'Contoh Siswi Dua', 'P', 'Sleman', '2018-08-02', $kelas[0] ?? '1A', 'Aktif', 'Bapak Dua', 'Ibu Dua', '085712345678', '', 'Islam', '', date('Y-m-d')],
+    ];
+    $petunjuk = [
+        ['Kolom wajib', 'nis, nama, jk'],
+        ['jk', 'L (laki-laki) atau P (perempuan)'],
+        ['tgl_lahir / tgl_masuk', 'Format YYYY-MM-DD, contoh 2018-05-21 (format Excel dd/mm/yyyy juga dikenali)'],
+        ['kelas', 'Opsional. Isi persis nama kelas tahun ajaran aktif agar siswa langsung ditempatkan. Daftar di bawah.'],
+        ['status', 'Opsional: Aktif (bawaan), Lulus, Pindah, Keluar'],
+        ['nisn, no_hp_ortu', 'Biarkan format sel sebagai Teks agar angka 0 di depan tidak hilang'],
+        ['NIS yang sudah ada', 'Dilewati (tidak ditimpa)'],
+        ['Hapus 2 baris contoh', 'sebelum mengisi data asli'],
+        ['', ''],
+        ['Kelas tersedia' . ($ta ? ' (' . $ta['nama'] . ')' : ''), implode(', ', $kelas) ?: '(belum ada kelas)'],
+    ];
+    return [
+        ['name' => 'Data Siswa', 'header' => siswa_kolom_template(), 'rows' => $contoh, 'widths' => [10, 14, 26, 6, 16, 13, 9, 9, 20, 20, 16, 18, 10, 26, 13]],
+        ['name' => 'Petunjuk', 'header' => ['Keterangan', 'Isi'], 'rows' => $petunjuk, 'widths' => [28, 90]],
+    ];
+}
+
+/** Baca berkas unggahan (.csv/.xlsx) menjadi array baris. Lempar RuntimeException bila gagal. */
+function siswa_baca_unggahan(array $f): array
+{
+    $ext = strtolower(pathinfo((string)$f['name'], PATHINFO_EXTENSION));
+    if ($ext === 'xlsx') {
+        $rows = xlsx_baca($f['tmp_name']);
+        if ($rows === null) {
+            throw new RuntimeException('Berkas .xlsx tidak dapat dibaca (atau ekstensi zip PHP belum aktif). Simpan sebagai CSV lalu impor ulang.');
+        }
+        return $rows;
+    }
+    $h = fopen($f['tmp_name'], 'r');
+    $first = (string)fgets($h);
+    rewind($h);
+    $delim = substr_count($first, ';') > substr_count($first, ',') ? ';' : ',';
+    $rows = [];
+    while (($r = fgetcsv($h, 0, $delim, '"', '')) !== false) {
+        $rows[] = array_map(fn($x) => trim((string)$x), $r);
+    }
+    fclose($h);
+    return $rows;
+}
+
+function siswa_norm_tgl(string $v): ?string
+{
+    $v = trim($v);
+    if ($v === '') {
+        return null;
+    }
+    if (valid_date($v)) {
+        return $v;
+    }
+    if (is_numeric($v) && (float)$v > 10000 && (float)$v < 80000) { // serial tanggal Excel
+        return gmdate('Y-m-d', (int)round(((float)$v - 25569) * 86400));
+    }
+    if (preg_match('#^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$#', $v, $m) && checkdate((int)$m[2], (int)$m[1], (int)$m[3])) {
+        return sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]);
+    }
+    return null;
+}
+
+function siswa_norm_hp(string $v): ?string
+{
+    $d = preg_replace('/[^0-9+]/', '', $v);
+    if ($d === '') {
+        return null;
+    }
+    if (str_starts_with($d, '+62')) {
+        $d = '0' . substr($d, 3);
+    } elseif (str_starts_with($d, '62') && strlen($d) > 10) {
+        $d = '0' . substr($d, 2);
+    } elseif ($d[0] === '8') { // angka 0 di depan hilang karena Excel
+        $d = '0' . $d;
+    }
+    return mb_substr($d, 0, 20);
+}
+
+/**
+ * Impor baris (baris pertama = judul kolom). Mengembalikan ['ok' => n, 'kelas' => n, 'err' => [...]].
+ * @throws RuntimeException bila kolom wajib tidak ada.
+ */
+function siswa_impor(array $rows): array
+{
+    $head = array_map(fn($x) => strtolower(trim(preg_replace('/^\xEF\xBB\xBF/', '', (string)$x))), array_shift($rows) ?: []);
+    if (array_diff(['nis', 'nama', 'jk'], $head)) {
+        throw new RuntimeException('Kolom wajib: nis, nama, jk (L/P). Unduh template impor untuk contoh format.');
+    }
+    $ta = ta_aktif();
+    $peta = [];
+    foreach (db_all('SELECT id_kelas, nama_kelas FROM kelas WHERE id_ta = ?', [$ta['id_ta'] ?? 0]) as $k) {
+        $peta[mb_strtolower(trim($k['nama_kelas']))] = (int)$k['id_kelas'];
+    }
+    $ok = 0;
+    $kelas = 0;
+    $err = [];
+    $baris = 1;
+    foreach ($rows as $r) {
+        $baris++;
+        if (count(array_filter($r, fn($x) => trim((string)$x) !== '')) === 0) {
+            continue;
+        }
+        $d = [];
+        foreach ($head as $i => $k) {
+            if ($k !== '') {
+                $d[$k] = trim((string)($r[$i] ?? ''));
+            }
+        }
+        $jk = strtoupper(substr($d['jk'] ?? '', 0, 1));
+        if (!in_array($jk, ['L', 'P'], true) && preg_match('/^(laki|pria)/i', $d['jk'] ?? '')) {
+            $jk = 'L';
+        } elseif (!in_array($jk, ['L', 'P'], true) && preg_match('/^(perempuan|wanita)/i', $d['jk'] ?? '')) {
+            $jk = 'P';
+        }
+        if (($d['nis'] ?? '') === '' || ($d['nama'] ?? '') === '' || !in_array($jk, ['L', 'P'], true)) {
+            $err[] = "baris $baris: nis/nama/jk tidak lengkap";
+            continue;
+        }
+        if (db_val('SELECT 1 FROM siswa WHERE nis = ?', [$d['nis']])) {
+            $err[] = "baris $baris: NIS {$d['nis']} sudah ada";
+            continue;
+        }
+        $nisn = ($d['nisn'] ?? '') !== '' ? $d['nisn'] : null;
+        if ($nisn !== null && ctype_digit($nisn) && strlen($nisn) === 9) {
+            $nisn = '0' . $nisn;
+        }
+        $status = in_array($d['status'] ?? '', ['Aktif', 'Lulus', 'Pindah', 'Keluar'], true) ? $d['status'] : 'Aktif';
+        $idKelas = ($d['kelas'] ?? '') !== '' ? ($peta[mb_strtolower($d['kelas'])] ?? 0) : 0;
+        if (($d['kelas'] ?? '') !== '' && !$idKelas) {
+            $err[] = "baris $baris: kelas \"{$d['kelas']}\" tidak ada di tahun ajaran aktif (siswa tetap diimpor tanpa kelas)";
+        }
+        db_tx(function () use ($d, $jk, $nisn, $status, $idKelas, $ta, &$kelas) {
+            db_exec('INSERT INTO siswa (nis, nisn, nik, nama_siswa, jenis_kelamin, tempat_lahir, tgl_lahir, agama, alamat, nama_ayah, nama_ibu, no_hp_ortu, tgl_masuk, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                [mb_substr($d['nis'], 0, 20), $nisn !== null ? mb_substr($nisn, 0, 20) : null, ($d['nik'] ?? '') !== '' ? mb_substr($d['nik'], 0, 20) : null, mb_substr($d['nama'], 0, 100), $jk,
+                    ($d['tempat_lahir'] ?? '') !== '' ? mb_substr($d['tempat_lahir'], 0, 60) : null, siswa_norm_tgl($d['tgl_lahir'] ?? ''), ($d['agama'] ?? '') !== '' ? mb_substr($d['agama'], 0, 20) : 'Islam',
+                    ($d['alamat'] ?? '') !== '' ? mb_substr($d['alamat'], 0, 500) : null, ($d['nama_ayah'] ?? '') !== '' ? mb_substr($d['nama_ayah'], 0, 100) : null,
+                    ($d['nama_ibu'] ?? '') !== '' ? mb_substr($d['nama_ibu'], 0, 100) : null, siswa_norm_hp($d['no_hp_ortu'] ?? ''), siswa_norm_tgl($d['tgl_masuk'] ?? '') ?: date('Y-m-d'), $status]);
+            if ($idKelas && $ta && $status === 'Aktif') {
+                db_exec("INSERT INTO siswa_kelas (id_siswa, id_kelas, id_ta, hasil) VALUES (?,?,?, 'Berjalan')", [db_insert_id(), $idKelas, $ta['id_ta']]);
+                $kelas++;
+            }
+        });
+        $ok++;
+    }
+    return ['ok' => $ok, 'kelas' => $kelas, 'err' => $err];
+}

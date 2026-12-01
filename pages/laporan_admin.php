@@ -29,14 +29,15 @@ $rows = db_all("SELECT p.*, g.nama_guru, g.nipm, j.nama_jabatan FROM penggajian 
 
 if (($_GET['export'] ?? '') === 'csv') {
     audit_log('ekspor_laporan_gaji', 'penggajian', "$thn-$bln");
+    export_bersih();
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="laporan-gaji-' . $thn . ($bln ? '-' . $bln : '') . '.csv"');
     $o = fopen('php://output', 'w');
     fwrite($o, "\xEF\xBB\xBF");
-    fputcsv($o, ['Periode', 'No Slip', 'NIPM', 'Nama', 'Jabatan', 'Gaji Pokok', 'Tunj. Beras', 'Tunj. Kehadiran', 'Tunj. Pasangan', 'Tunj. Anak', 'Pendapatan Lain', 'Total Pendapatan', 'BPJS', 'Infak', 'Terlambat', 'Alfa', 'Potongan Lain', 'PPh21', 'Total Potongan', 'Gaji Bersih', 'Status', 'Tgl Bayar']);
+    fputcsv($o, ['Periode', 'No Slip', 'NIPM', 'Nama', 'Jabatan', 'Gaji Pokok', 'Tunj. Beras', 'Tunj. Kehadiran', 'Tunj. Pasangan', 'Tunj. Anak', 'Pendapatan Lain', 'Total Pendapatan', 'BPJS', 'Infak', 'Terlambat', 'Alfa', 'Potongan Lain', 'PPh21', 'Total Potongan', 'Gaji Bersih', 'Status', 'Tgl Bayar'], ',', '"', '');
     foreach ($rows as $r) {
         fputcsv($o, [bulan_nama($r['bulan_penggajian']) . ' ' . $r['tahun_penggajian'], $r['no_slip'], $r['nipm'], $r['nama_guru'], $r['nama_jabatan'], $r['gaji_pokok'], $r['tunjangan_beras'], $r['tunjangan_kehadiran'], $r['tunjangan_suami_istri'], $r['tunjangan_anak'], $r['pendapatan_lain'], $r['gaji_kotor'],
-            $r['potongan_bpjs'], $r['infak'], $r['potongan_terlambat'], $r['potongan_alfa'], $r['potongan_lain'], $r['pph21'], $r['total_potongan'], $r['gaji_bersih'], $r['status'], $r['tgl_bayar']]);
+            $r['potongan_bpjs'], $r['infak'], $r['potongan_terlambat'], $r['potongan_alfa'], $r['potongan_lain'], $r['pph21'], $r['total_potongan'], $r['gaji_bersih'], $r['status'], $r['tgl_bayar']], ',', '"', '');
     }
     exit;
 }

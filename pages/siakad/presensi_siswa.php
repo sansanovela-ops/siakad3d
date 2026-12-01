@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect_self($qs);
 }
 
-ui_begin('Presensi Siswa', 'Diisi oleh wali kelas setiap hari. Hadir adalah nilai awal; ubah hanya yang tidak masuk.');
+ui_begin('Presensi Siswa', 'Diisi oleh wali kelas setiap hari. Hadir adalah nilai awal; ubah hanya yang tidak masuk.', ui_btn('Rekap & Unduh Excel', 'rekap_presensi.php?' . http_build_query(['kelas' => $idKelas, 'tanggal' => $tgl]), 'secondary', 'fa-file-excel'));
 ui_card_open();
 echo '<form method="get" class="flex flex-wrap items-end gap-2 no-print">';
 ui_field('kelas', 'Kelas', $idKelas, ['type' => 'select', 'required' => true, 'options' => $opsi]);

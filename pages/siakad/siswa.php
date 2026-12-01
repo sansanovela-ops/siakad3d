@@ -14,51 +14,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     guard_post($self);
     if (($_POST['op'] ?? '') === 'impor') {
         $f = $_FILES['csv'] ?? null;
-        if (!$f || $f['error'] !== UPLOAD_ERR_OK || $f['size'] > 2 * 1024 * 1024 || !is_uploaded_file($f['tmp_name'])) {
-            set_flash_message('error', 'Pilih berkas CSV (maks. 2 MB).');
+        if (!$f || $f['error'] !== UPLOAD_ERR_OK || $f['size'] > 5 * 1024 * 1024 || !is_uploaded_file($f['tmp_name'])) {
+            set_flash_message('error', 'Pilih berkas Excel (.xlsx) atau CSV (maks. 5 MB).');
             redirect_self();
         }
-        $h = fopen($f['tmp_name'], 'r');
-        $first = fgets($h);
-        rewind($h);
-        $delim = substr_count((string)$first, ';') > substr_count((string)$first, ',') ? ';' : ',';
-        $head = array_map(fn($x) => strtolower(trim(preg_replace('/^\xEF\xBB\xBF/', '', (string)$x))), fgetcsv($h, 0, $delim) ?: []);
-        $need = ['nis', 'nama', 'jk'];
-        if (array_diff($need, $head)) {
-            fclose($h);
-            set_flash_message('error', 'Kolom wajib: nis, nama, jk (L/P). Opsional: nisn, nik, tempat_lahir, tgl_lahir (YYYY-MM-DD), agama, alamat, nama_ayah, nama_ibu, no_hp_ortu, tgl_masuk.');
+        try {
+            $h = siswa_impor(siswa_baca_unggahan($f));
+        } catch (RuntimeException $ex) {
+            set_flash_message('error', $ex->getMessage());
             redirect_self();
         }
-        $ok = 0;
-        $err = [];
-        $baris = 1;
-        while (($r = fgetcsv($h, 0, $delim)) !== false) {
-            $baris++;
-            if (count(array_filter($r, fn($x) => trim((string)$x) !== '')) === 0) {
-                continue;
-            }
-            $d = [];
-            foreach ($head as $i => $k) {
-                $d[$k] = trim((string)($r[$i] ?? ''));
-            }
-            $jk = strtoupper(substr($d['jk'], 0, 1));
-            if ($d['nis'] === '' || $d['nama'] === '' || !in_array($jk, ['L', 'P'], true)) {
-                $err[] = "baris $baris: nis/nama/jk tidak lengkap";
-                continue;
-            }
-            $tgl = fn($k) => (isset($d[$k]) && valid_date($d[$k])) ? $d[$k] : null;
-            if (db_val('SELECT 1 FROM siswa WHERE nis = ?', [$d['nis']])) {
-                $err[] = "baris $baris: NIS {$d['nis']} sudah ada";
-                continue;
-            }
-            db_exec('INSERT INTO siswa (nis, nisn, nik, nama_siswa, jenis_kelamin, tempat_lahir, tgl_lahir, agama, alamat, nama_ayah, nama_ibu, no_hp_ortu, tgl_masuk) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                [$d['nis'], $d['nisn'] ?? null ?: null, $d['nik'] ?? null ?: null, mb_substr($d['nama'], 0, 100), $jk, $d['tempat_lahir'] ?? null ?: null, $tgl('tgl_lahir'), ($d['agama'] ?? '') ?: 'Islam', $d['alamat'] ?? null ?: null,
-                    $d['nama_ayah'] ?? null ?: null, $d['nama_ibu'] ?? null ?: null, $d['no_hp_ortu'] ?? null ?: null, $tgl('tgl_masuk') ?: date('Y-m-d')]);
-            $ok++;
-        }
-        fclose($h);
-        audit_log('impor_siswa', 'siswa', '', "$ok berhasil, " . count($err) . ' gagal');
-        set_flash_message($err ? 'warning' : 'success', "$ok siswa diimpor." . ($err ? ' Dilewati: ' . implode('; ', array_slice($err, 0, 8)) . (count($err) > 8 ? '; …' : '') : ''));
+        audit_log('impor_siswa', 'siswa', '', $h['ok'] . ' berhasil, ' . count($h['err']) . ' catatan');
+        set_flash_message($h['err'] ? 'warning' : 'success', $h['ok'] . ' siswa diimpor' . ($h['kelas'] ? ', ' . $h['kelas'] . ' langsung ditempatkan di kelas' : '') . '.'
+            . ($h['err'] ? ' Catatan: ' . implode('; ', array_slice($h['err'], 0, 8)) . (count($h['err']) > 8 ? '; … (+' . (count($h['err']) - 8) . ' lagi)' : '') : ''));
     }
     if (($_POST['op'] ?? '') === 'hapus') {
         $id = (int)($_POST['id'] ?? 0);
@@ -85,15 +53,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect_self();
 }
 
-if (($_GET['export'] ?? '') === 'csv') {
+if (in_array($_GET['export'] ?? '', ['csv', 'xlsx'], true) || in_array($_GET['template'] ?? '', ['csv', 'xlsx'], true)) {
+    $tpl = isset($_GET['template']);
+    $fmt = $tpl ? $_GET['template'] : $_GET['export'];
+    $sheets = $tpl ? siswa_sheet_template() : [['name' => 'Data Siswa', 'header' => siswa_kolom_ekspor(), 'rows' => siswa_baris_ekspor(), 'widths' => [10, 14, 26, 6, 16, 13, 9, 9, 20, 20, 16]]];
+    $nama = $tpl ? 'template-impor-siswa' : 'data-siswa-' . date('Ymd');
+    if (!$tpl) {
+        audit_log('ekspor_siswa', 'siswa', '', $fmt);
+    }
+    if ($fmt === 'xlsx') {
+        xlsx_kirim($nama, $sheets);
+    }
+    export_bersih();
     header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="data-siswa.csv"');
+    header('Content-Disposition: attachment; filename="' . $nama . '.csv"');
     $o = fopen('php://output', 'w');
     fwrite($o, "\xEF\xBB\xBF");
-    fputcsv($o, ['nis', 'nisn', 'nama', 'jk', 'tempat_lahir', 'tgl_lahir', 'kelas', 'status', 'nama_ayah', 'nama_ibu', 'no_hp_ortu']);
-    $ta = ta_aktif();
-    foreach (db_all('SELECT s.*, k.nama_kelas FROM siswa s LEFT JOIN siswa_kelas sk ON sk.id_siswa = s.id_siswa AND sk.id_ta = ? LEFT JOIN kelas k ON k.id_kelas = sk.id_kelas ORDER BY k.tingkat, k.nama_kelas, s.nama_siswa', [$ta['id_ta'] ?? 0]) as $s) {
-        fputcsv($o, [$s['nis'], $s['nisn'], $s['nama_siswa'], $s['jenis_kelamin'], $s['tempat_lahir'], $s['tgl_lahir'], $s['nama_kelas'], $s['status'], $s['nama_ayah'], $s['nama_ibu'], $s['no_hp_ortu']]);
+    fputcsv($o, $sheets[0]['header'], ',', '"', '');
+    foreach ($sheets[0]['rows'] as $r) {
+        fputcsv($o, $r, ',', '"', '');
     }
     exit;
 }
@@ -126,7 +104,7 @@ $rows = db_all("SELECT s.*, k.nama_kelas, k.id_kelas FROM $from WHERE $where ORD
 $tanpaKelas = $ta ? (int)db_val("SELECT COUNT(*) FROM siswa WHERE status='Aktif' AND id_siswa NOT IN (SELECT id_siswa FROM siswa_kelas WHERE id_ta = ?)", [$ta['id_ta']]) : 0;
 
 ui_begin('Data Siswa', 'Buku induk siswa. Penempatan kelas mengikuti tahun ajaran aktif' . ($ta ? ' (' . $ta['nama'] . ')' : '') . '.',
-    ($admin ? ui_btn('Tambah Siswa', 'siswa_detail.php?baru=1', 'primary', 'fa-plus') : '') . ui_btn('Ekspor CSV', 'siswa.php?export=csv', 'secondary', 'fa-file-csv'));
+    ($admin ? ui_btn('Tambah Siswa', 'siswa_detail.php?baru=1', 'primary', 'fa-plus') : '') . ui_btn('Ekspor Excel', 'siswa.php?export=xlsx', 'secondary', 'fa-file-excel') . ui_btn('Ekspor CSV', 'siswa.php?export=csv', 'secondary', 'fa-file-csv'));
 if ($tanpaKelas > 0) {
     echo '<div class="mb-4 rounded-lg bg-yellow-50 border-l-4 border-yellow-400 p-3 text-sm text-yellow-800">' . $tanpaKelas . ' siswa aktif belum ditempatkan di kelas pada tahun ajaran ini.</div>';
 }
@@ -155,13 +133,14 @@ echo '<p class="mt-3 text-xs text-gray-500">Total ' . $total . ' siswa.</p>';
 ui_card_close();
 
 if ($admin) {
-    ui_card_open('Impor Siswa dari CSV');
+    ui_card_open('Impor Siswa dari Excel / CSV');
+    echo '<div class="mb-4 flex flex-wrap gap-2 no-print">' . ui_btn('Unduh Template Excel', 'siswa.php?template=xlsx', 'primary', 'fa-file-excel') . ui_btn('Template CSV', 'siswa.php?template=csv', 'secondary', 'fa-file-csv') . '</div>';
     ui_form_open($self, '', 'multipart/form-data');
     echo '<input type="hidden" name="op" value="impor"><div class="flex flex-wrap items-end gap-3">';
-    ui_field('csv', 'Berkas CSV', '', ['type' => 'file', 'required' => true, 'attr' => ' accept=".csv,text/csv"']);
+    ui_field('csv', 'Berkas Excel (.xlsx) atau CSV', '', ['type' => 'file', 'required' => true, 'attr' => ' accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"']);
     echo ui_submit('Impor', 'primary', 'fa-file-import') . '</div>';
     ui_form_close();
-    echo '<p class="mt-2 text-xs text-gray-500">Baris pertama = judul kolom. Wajib: <code>nis, nama, jk</code> (L/P). Opsional: nisn, nik, tempat_lahir, tgl_lahir (YYYY-MM-DD), agama, alamat, nama_ayah, nama_ibu, no_hp_ortu, tgl_masuk. Pemisah koma atau titik koma. NIS yang sudah ada dilewati.</p>';
+    echo '<p class="mt-2 text-xs text-gray-500">Unduh template, isi mulai baris ke-2 (hapus 2 baris contoh), lalu unggah. Wajib: <code>nis, nama, jk</code> (L/P). Opsional: nisn, tempat_lahir, tgl_lahir (YYYY-MM-DD), <b>kelas</b> (nama kelas tahun ajaran aktif, agar langsung ditempatkan), status, nama_ayah, nama_ibu, no_hp_ortu, nik, agama, alamat, tgl_masuk. NIS yang sudah ada dilewati. File hasil <b>Ekspor Excel</b> juga bisa diimpor kembali.</p>';
     ui_card_close();
 
     $jml = [];
