@@ -74,11 +74,11 @@ $stat = fn(string $k, string $lbl, string $cls = '') => '<div class="min-w-0 tex
     </figure>
 </div>
 
-<script src="<?= e(BASE_URL) ?>/assets/js/kampus3d.js?v=<?= (int)$ver ?>"></script>
-<script src="<?= e(BASE_URL) ?>/assets/js/monitoring_kelas.js?v=<?= (int)(@filemtime(__DIR__ . '/../../assets/js/monitoring_kelas.js') ?: 1) ?>"></script>
+<script src="<?= e(BASE_PATH) ?>/assets/js/kampus3d.js?v=<?= (int)$ver ?>"></script>
+<script src="<?= e(BASE_PATH) ?>/assets/js/monitoring_kelas.js?v=<?= (int)(@filemtime(__DIR__ . '/../../assets/js/monitoring_kelas.js') ?: 1) ?>"></script>
 <script>
 window.MonitorKelas.mulai({
-    api: <?= json_encode(BASE_URL . '/api/monitor_kelas.php') ?>,
+    api: <?= json_encode(BASE_PATH . '/api/monitor_kelas.php') ?>,
     data: <?= json_encode($data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
 });
 </script>

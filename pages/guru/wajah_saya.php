@@ -21,7 +21,7 @@ if ($jml >= $perlu) {
     echo '<button type="button" id="btnMulai" disabled class="inline-flex items-center rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"><i class="fa-solid fa-camera mr-2"></i>Buka Kamera</button>';
     echo wajah_panel_html('Ambil Sampel Wajah');
     echo wajah_scripts();
-    echo '<script>(function(){var W=window.Wajah,$=W.el,csrf=' . json_encode(csrf_token()) . ',url=' . json_encode(BASE_URL . '/api/wajah_daftar.php') . ';'
+    echo '<script>(function(){var W=window.Wajah,$=W.el,csrf=' . json_encode(csrf_token()) . ',url=' . json_encode(BASE_PATH . '/api/wajah_daftar.php') . ';'
         . 'var vid=$("vid"),st=$("statusWajah"),box=$("kameraBox"),buka=$("btnMulai"),kirim=$("btnKirim");$("setuju").addEventListener("change",function(){buka.disabled=!this.checked;});'
         . 'function say(t,err){st.textContent=t;st.className="mt-2 text-sm "+(err?"text-red-600":"text-gray-700");}'
         . 'buka.addEventListener("click",async function(){buka.classList.add("hidden");box.classList.remove("hidden");kirim.disabled=true;'

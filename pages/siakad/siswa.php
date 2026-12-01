@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/siakad.php';
+require_once __DIR__ . '/../../includes/siswa.php';
 requireRole(['admin', 'kepala_sekolah']);
 $admin = has_role('admin');
 $self = 'siswa.php';
@@ -58,6 +59,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         fclose($h);
         audit_log('impor_siswa', 'siswa', '', "$ok berhasil, " . count($err) . ' gagal');
         set_flash_message($err ? 'warning' : 'success', "$ok siswa diimpor." . ($err ? ' Dilewati: ' . implode('; ', array_slice($err, 0, 8)) . (count($err) > 8 ? '; …' : '') : ''));
+    }
+    if (($_POST['op'] ?? '') === 'hapus') {
+        $id = (int)($_POST['id'] ?? 0);
+        $nama = (string)db_val('SELECT nama_siswa FROM siswa WHERE id_siswa = ?', [$id]);
+        if ($nama === '') {
+            set_flash_message('error', 'Siswa tidak ditemukan.');
+        } else {
+            siswa_hapus([$id]);
+            audit_log('hapus_siswa', 'siswa', $id, $nama);
+            set_flash_message('success', 'Siswa "' . $nama . '" beserta nilai, presensi, riwayat kelas, dan akun loginnya dihapus.');
+        }
+    }
+    if (($_POST['op'] ?? '') === 'hapus_semua') {
+        $scope = (string)($_POST['scope'] ?? 'semua');
+        $st = in_array($scope, ['Aktif', 'Lulus', 'Pindah', 'Keluar'], true) ? $scope : null;
+        if (trim((string)($_POST['konfirmasi'] ?? '')) !== 'HAPUS SEMUA') {
+            set_flash_message('error', 'Konfirmasi salah. Ketik persis: HAPUS SEMUA');
+        } else {
+            $n = siswa_hapus(null, $st);
+            audit_log('hapus_semua_siswa', 'siswa', '', $n . ' siswa' . ($st ? " (status $st)" : ' (semua status)'));
+            set_flash_message('success', "$n siswa" . ($st ? " berstatus $st" : '') . ' beserta data turunannya dihapus permanen.');
+        }
     }
     redirect_self();
 }
@@ -118,12 +141,15 @@ foreach (opsi_kelas($ta['id_ta'] ?? 0) as $id => $n) {
     echo '<option value="' . (int)$id . '"' . ($kelasF === (int)$id ? ' selected' : '') . '>' . e($n) . '</option>';
 }
 echo '</select>' . ui_submit('Filter', 'secondary', 'fa-filter') . '</form>';
-ui_table_open(['NIS', 'Nama', 'L/P', 'Kelas', 'Orang tua / wali', 'Status']);
+ui_table_open(array_merge(['NIS', 'Nama', 'L/P', 'Kelas', 'Orang tua / wali', 'Status'], $admin ? ['Aksi'] : []));
 foreach ($rows as $s) {
     echo '<tr class="hover:bg-gray-50"><td class="px-3 py-2">' . e($s['nis']) . '</td><td class="px-3 py-2"><a class="font-medium text-green-700 hover:underline" href="siswa_detail.php?id=' . (int)$s['id_siswa'] . '">' . e($s['nama_siswa']) . '</a></td><td class="px-3 py-2">' . e($s['jenis_kelamin']) . '</td><td class="px-3 py-2">' . e($s['nama_kelas'] ?? '—')
-        . '</td><td class="px-3 py-2">' . e($s['nama_ayah'] ?: ($s['nama_ibu'] ?: '-')) . '<div class="text-xs text-gray-500">' . e($s['no_hp_ortu']) . '</div></td><td class="px-3 py-2">' . ui_status_badge($s['status']) . '</td></tr>';
+        . '</td><td class="px-3 py-2">' . e($s['nama_ayah'] ?: ($s['nama_ibu'] ?: '-')) . '<div class="text-xs text-gray-500">' . e($s['no_hp_ortu']) . '</div></td><td class="px-3 py-2">' . ui_status_badge($s['status']) . '</td>'
+        . ($admin ? '<td class="whitespace-nowrap px-3 py-2"><a class="mr-3 text-sm font-medium text-green-700 hover:text-green-900" href="siswa_detail.php?id=' . (int)$s['id_siswa'] . '"><i class="fa-solid fa-pen mr-1"></i>Edit</a>'
+            . ui_post_button($self, ['op' => 'hapus', 'id' => $s['id_siswa']], 'Hapus', 'danger', 'Hapus siswa "' . $s['nama_siswa'] . '"? Nilai, presensi, riwayat kelas, mutasi, dan akun login siswa ikut terhapus permanen.', 'fa-trash') . '</td>' : '')
+        . '</tr>';
 }
-ui_table_close(6, !$rows, 'Tidak ada siswa.');
+ui_table_close($admin ? 7 : 6, !$rows, 'Tidak ada siswa.');
 ui_pager($page, $pages, ['q' => $q, 'status' => $status, 'kelas' => $kelasF]);
 echo '<p class="mt-3 text-xs text-gray-500">Total ' . $total . ' siswa.</p>';
 ui_card_close();
@@ -137,5 +163,24 @@ if ($admin) {
     ui_form_close();
     echo '<p class="mt-2 text-xs text-gray-500">Baris pertama = judul kolom. Wajib: <code>nis, nama, jk</code> (L/P). Opsional: nisn, nik, tempat_lahir, tgl_lahir (YYYY-MM-DD), agama, alamat, nama_ayah, nama_ibu, no_hp_ortu, tgl_masuk. Pemisah koma atau titik koma. NIS yang sudah ada dilewati.</p>';
     ui_card_close();
+
+    $jml = [];
+    foreach (db_all('SELECT status, COUNT(*) n FROM siswa GROUP BY status') as $r) {
+        $jml[$r['status']] = (int)$r['n'];
+    }
+    echo '<div class="mt-6 rounded-3xl border-2 border-red-200 bg-red-50 p-6">';
+    echo '<h2 class="text-lg font-extrabold text-red-800"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Zona Berbahaya: Hapus Semua Siswa</h2>';
+    echo '<p class="mt-1 text-sm text-red-700">Menghapus <b>permanen</b> data siswa beserta penempatan kelas, presensi, nilai, catatan rapor, mutasi, dan akun login siswa. Tidak bisa dibatalkan — ekspor CSV dulu untuk cadangan. Cocok untuk membersihkan data uji coba sebelum impor data asli.</p>';
+    ui_form_open($self, 'onsubmit="return confirm(\'YAKIN hapus siswa sesuai pilihan? Tindakan ini permanen dan tidak bisa dibatalkan.\')"');
+    echo '<input type="hidden" name="op" value="hapus_semua"><div class="mt-3 flex flex-wrap items-end gap-3">';
+    echo '<label class="text-sm font-semibold text-red-800">Yang dihapus<select name="scope" class="' . UI_INPUT_CLS . ' mt-1 block">';
+    echo '<option value="semua">Semua siswa (' . array_sum($jml) . ')</option>';
+    foreach (['Aktif', 'Lulus', 'Pindah', 'Keluar'] as $st) {
+        echo '<option value="' . $st . '">Hanya status ' . $st . ' (' . ($jml[$st] ?? 0) . ')</option>';
+    }
+    echo '</select></label><label class="text-sm font-semibold text-red-800">Ketik <code>HAPUS SEMUA</code> untuk konfirmasi<input type="text" name="konfirmasi" autocomplete="off" required class="' . UI_INPUT_CLS . ' mt-1 block" placeholder="HAPUS SEMUA"></label>';
+    echo ui_submit('Hapus Permanen', 'danger', 'fa-trash') . '</div>';
+    ui_form_close();
+    echo '</div>';
 }
 ui_end();

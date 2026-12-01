@@ -69,6 +69,11 @@ if (!defined('BASE_URL')) {
     define('BASE_URL', ($https ? 'https' : 'http') . '://' . $host . rtrim($path, '/'));
 }
 
+// BASE_PATH = bagian path saja dari BASE_URL ('' bila aplikasi di root domain/subdomain).
+// Dipakai untuk memuat aset JS/CSS lokal sehingga selalu same-origin: tidak diblokir sebagai
+// "mixed content" ketika situs HTTPS berada di balik proxy/Cloudflare yang meneruskan sebagai HTTP.
+defined('BASE_PATH') || define('BASE_PATH', rtrim((string) (parse_url(BASE_URL, PHP_URL_PATH) ?? ''), '/'));
+
 // Folder penyimpanan file unggahan (di luar akses web langsung; dilayani lewat PHP + cek login).
 defined('STORAGE_PATH') || define('STORAGE_PATH', dirname(__DIR__) . '/storage');
 

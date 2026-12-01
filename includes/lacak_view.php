@@ -4,9 +4,9 @@ require_once __DIR__ . '/ui.php';
 
 function lacak_leaflet_assets(): string
 {
-    return '<link rel="stylesheet" href="' . BASE_URL . '/assets/vendor/leaflet/leaflet.css">'
-        . '<script src="' . BASE_URL . '/assets/vendor/leaflet/leaflet.js"></script>'
-        . '<script src="' . BASE_URL . '/assets/js/peta.js"></script>';
+    return '<link rel="stylesheet" href="' . BASE_PATH . '/assets/vendor/leaflet/leaflet.css">'
+        . '<script src="' . BASE_PATH . '/assets/vendor/leaflet/leaflet.js"></script>'
+        . '<script src="' . BASE_PATH . '/assets/js/peta.js"></script>';
 }
 
 function lacak_badge_jenis(string $j): string

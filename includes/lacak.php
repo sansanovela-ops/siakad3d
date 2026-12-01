@@ -448,7 +448,7 @@ function lacak_ambient_html(): string
     if (!$idg || !lacak_layak($idg)['ok']) {
         return '';
     }
-    return '<script src="' . BASE_URL . '/assets/js/lacak.js" data-base="' . e(BASE_URL) . '"></script>'
+    return '<script src="' . BASE_PATH . '/assets/js/lacak.js" data-base="' . e(BASE_PATH) . '"></script>'
         . '<script>window.Lacak&&window.Lacak.mulaiAmbien(' . json_encode(lacak_konfig_js($idg), JSON_UNESCAPED_UNICODE) . ');</script>';
 }
 
@@ -459,7 +459,7 @@ function lacak_konfig_js(string $idg): array
     $sch = lacak_sekolah() ?? ['lat' => 0, 'lng' => 0, 'radius' => 150];
     [$a, $b] = lacak_jendela_kbm(date('Y-m-d'));
     return [
-        'url' => BASE_URL . '/api/lacak_titik.php',
+        'url' => BASE_PATH . '/api/lacak_titik.php',
         'csrf' => csrf_token(),
         'sekolah' => $sch,
         'interval' => $cfg['interval'],
@@ -470,6 +470,6 @@ function lacak_konfig_js(string $idg): array
         'serverNow' => time() * 1000,
         'idGuru' => $idg,
         'hari' => date('Y-m-d'),
-        'halaman' => BASE_URL . '/pages/guru/lacak_saya.php',
+        'halaman' => BASE_PATH . '/pages/guru/lacak_saya.php',
     ];
 }

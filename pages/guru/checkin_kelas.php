@@ -68,8 +68,8 @@ if ($syarat) {
         . '<button type="button" id="ckGanti" class="inline-flex min-h-[44px] items-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"><i class="fa-solid fa-camera-rotate mr-2"></i>Ganti kamera</button>'
         . '<button type="button" id="ckBatal" class="inline-flex min-h-[44px] items-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50">Batal</button></div></div>';
     echo '<p class="mt-4 text-xs text-gray-500">Anda akan diminta mengizinkan <b>kamera</b> dan <b>lokasi</b>. Check-in hanya berhasil bila Anda berada di area sekolah (radius ' . (int)setting('geofence_radius', 150) . ' m).</p>';
-    echo '<script src="' . BASE_URL . '/assets/js/checkin.js"></script>';
-    echo '<script>window.Checkin.pasang({url:' . json_encode(BASE_URL . '/api/checkin_kelas.php') . ',csrf:' . json_encode(csrf_token()) . ',nonce:' . json_encode($nonce) . '});</script>';
+    echo '<script src="' . BASE_PATH . '/assets/js/checkin.js"></script>';
+    echo '<script>window.Checkin.pasang({url:' . json_encode(BASE_PATH . '/api/checkin_kelas.php') . ',csrf:' . json_encode(csrf_token()) . ',nonce:' . json_encode($nonce) . '});</script>';
 }
 ui_card_close();
 

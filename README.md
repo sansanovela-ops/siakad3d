@@ -126,7 +126,7 @@ Guru memotret suasana kelas lewat **Check-in Kelas** (kamera + lokasi wajib di a
 
 ### 📚 SIAKAD (akademik)
 * **Tahun ajaran & semester**, kelas dan wali kelas, mata pelajaran.
-* **Data siswa** (impor CSV), detail siswa, **mutasi**, dan **naik kelas / kelulusan** massal.
+* **Data siswa** (impor CSV, **edit**, **hapus satu**, dan **hapus semua** dengan konfirmasi ketat), detail siswa, **mutasi**, dan **naik kelas / kelulusan** massal.
 * **Penugasan mengajar** (JTM) dan **jadwal pelajaran dengan deteksi bentrok guru**.
 * **Presensi siswa** manual atau **scan kartu barcode/QR** (scanner USB/Bluetooth atau kamera HP).
 * **Kartu siswa** cetak per kelas, **akun siswa massal** dengan sandi sementara acak.
@@ -321,7 +321,7 @@ Buka **http://alamat-server/siakad/**. Untuk Nginx, arahkan `root` ke folder pro
 **aaPanel (panel hosting)**
 
 1. Di aaPanel pasang **Apache/Nginx**, **MySQL/MariaDB**, dan **PHP 8.2+**. Di PHP › *Install extensions*, pastikan `fileinfo`, `mbstring`, `mysqli`, `gd` aktif.
-2. **Website › Add site**, lalu unggah/ekstrak kode ke folder situs. Bisa juga di subfolder (mis. `/siakadsekolah`), karena `BASE_URL` terdeteksi otomatis.
+2. **Website › Add site**, lalu unggah/ekstrak kode ke folder situs. Bisa juga di subfolder (mis. `/siakadsekolah`) atau di **subdomain** (root situs), karena `BASE_URL` terdeteksi otomatis dan aset JS dimuat lewat path relatif (aman di balik proxy/Cloudflare).
 3. **Database › Add database**, catat nama, pengguna, dan sandi, lalu isi `config/local.php`.
 4. Jalankan installer lewat **Terminal aaPanel**: `/www/server/php/82/bin/php install/install.php` (sesuaikan versi PHP), atau buka `/install/index.php` lewat peramban.
 5. Aktifkan **SSL (Let's Encrypt)**: wajib agar kamera dan GPS berfungsi.

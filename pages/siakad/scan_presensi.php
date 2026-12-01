@@ -29,8 +29,8 @@ ui_card_open('Terscan Sesi Ini');
 echo '<div class="mb-3 text-sm text-gray-600">Hadir hari ini: <b id="cHadir">–</b> dari <b id="cAktif">–</b> siswa aktif</div><ul id="riwayat" class="space-y-1 text-sm"></ul>';
 ui_card_close();
 echo '</div></div>';
-echo '<script src="' . e(BASE_URL) . '/assets/vendor/html5-qrcode/html5-qrcode.min.js"></script>';
-echo '<script>(function(){var $=function(i){return document.getElementById(i)},csrf=' . json_encode(csrf_token()) . ',url=' . json_encode(BASE_URL . '/api/scan_presensi.php') . ';'
+echo '<script src="' . e(BASE_PATH) . '/assets/vendor/html5-qrcode/html5-qrcode.min.js"></script>';
+echo '<script>(function(){var $=function(i){return document.getElementById(i)},csrf=' . json_encode(csrf_token()) . ',url=' . json_encode(BASE_PATH . '/api/scan_presensi.php') . ';'
     . 'var last={k:"",t:0},ac=null;'
     . 'function bunyi(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();setTimeout(function(){o.stop()},d);}catch(e){}}'
     . 'function tampil(j){var h=$("hasil"),c,ic,t;'

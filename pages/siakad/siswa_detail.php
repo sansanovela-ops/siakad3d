@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../includes/siakad.php';
+require_once __DIR__ . '/../../includes/siswa.php';
 requireRole(['admin', 'kepala_sekolah']);
 $admin = has_role('admin');
 $self = 'siswa_detail.php';
@@ -24,6 +25,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
     guard_post($self . $qs);
+    if (!$baru && ($_POST['op'] ?? '') === 'hapus') {
+        siswa_hapus([$id]);
+        audit_log('hapus_siswa', 'siswa', $id, (string)$s['nama_siswa']);
+        set_flash_message('success', 'Siswa "' . $s['nama_siswa'] . '" beserta data turunannya dihapus.');
+        header('Location: siswa.php');
+        exit;
+    }
     $nis = post_str('nis', 20);
     $nama = post_str('nama_siswa', 100);
     $jk = in_array($_POST['jenis_kelamin'] ?? '', ['L', 'P'], true) ? $_POST['jenis_kelamin'] : '';
@@ -61,7 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $old = $_SESSION['old_post'] ?? [];
 unset($_SESSION['old_post']);
 $v = fn($k, $d = '') => $old[$k] ?? ($s[$k] ?? $d);
-ui_begin($baru ? 'Tambah Siswa' : $s['nama_siswa'], $baru ? '' : 'NIS ' . ($s['nis'] ?? '-') . ' · ' . $s['status'], ui_btn('Kembali', 'siswa.php', 'secondary', 'fa-arrow-left'));
+ui_begin($baru ? 'Tambah Siswa' : $s['nama_siswa'], $baru ? '' : 'NIS ' . ($s['nis'] ?? '-') . ' · ' . $s['status'], ui_btn('Kembali', 'siswa.php', 'secondary', 'fa-arrow-left')
+    . (!$baru && $admin ? ui_post_button($self . $qs, ['op' => 'hapus'], 'Hapus Siswa', 'danger', 'Hapus siswa "' . $s['nama_siswa'] . '"? Nilai, presensi, riwayat kelas, mutasi, dan akun login ikut terhapus permanen.', 'fa-trash') : ''));
 ui_card_open();
 ui_form_open($self . $qs);
 echo '<fieldset' . ($admin ? '' : ' disabled') . '><div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">';

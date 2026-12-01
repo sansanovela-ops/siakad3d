@@ -47,7 +47,7 @@ if (!is_hari_kerja($today)) {
             . '<p class="mt-2 text-xs text-gray-500">Anda akan diminta mengizinkan <b>kamera</b> dan <b>lokasi</b>. Presensi hanya berhasil bila Anda berada di area sekolah (radius ' . (int)setting('geofence_radius', 150) . ' m) dan wajah cocok.</p></div>';
         echo wajah_panel_html($op === 'masuk' ? 'Verifikasi & Presensi Masuk' : 'Verifikasi & Presensi Pulang');
         echo wajah_scripts();
-        echo '<script>(function(){var W=window.Wajah,$=W.el,op=' . json_encode($op) . ',nonce=' . json_encode($nonce) . ',csrf=' . json_encode(csrf_token()) . ',url=' . json_encode(BASE_URL . '/api/presensi_wajah.php') . ';'
+        echo '<script>(function(){var W=window.Wajah,$=W.el,op=' . json_encode($op) . ',nonce=' . json_encode($nonce) . ',csrf=' . json_encode(csrf_token()) . ',url=' . json_encode(BASE_PATH . '/api/presensi_wajah.php') . ';'
             . 'var vid=$("vid"),st=$("statusWajah"),box=$("kameraBox"),mulai=$("aksiMulai"),kirim=$("btnKirim");'
             . 'function say(t,err){st.textContent=t;st.className="mt-2 text-sm "+(err?"text-red-600":"text-gray-700");}'
             . 'function tutup(){W.matikanKamera(vid);box.classList.add("hidden");mulai.classList.remove("hidden");}'

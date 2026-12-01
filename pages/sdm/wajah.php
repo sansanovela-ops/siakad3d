@@ -27,7 +27,7 @@ foreach ($gurus as $g) {
 ui_table_close(4, !$gurus, 'Belum ada guru aktif.');
 ui_card_close();
 echo wajah_scripts();
-echo '<script>(function(){var W=window.Wajah,$=W.el,csrf=' . json_encode(csrf_token()) . ',url=' . json_encode(BASE_URL . '/api/wajah_daftar.php') . ';'
+echo '<script>(function(){var W=window.Wajah,$=W.el,csrf=' . json_encode(csrf_token()) . ',url=' . json_encode(BASE_PATH . '/api/wajah_daftar.php') . ';'
     . 'var vid=$("vid"),st=$("statusWajah"),panel=$("panelDaftar"),box=$("kameraBox"),kirim=$("btnKirim"),cur=null;'
     . 'function say(t,err){st.textContent=t;st.className="mt-2 text-sm "+(err?"text-red-600":"text-gray-700");}'
     . 'function tutup(){W.matikanKamera(vid);panel.classList.add("hidden");box.classList.add("hidden");}'

@@ -39,7 +39,7 @@ if (!lacak_aktif()) {
         . '<button type="button" id="lcNotif" class="inline-flex min-h-[44px] items-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50"><i class="fa-solid fa-bell mr-2"></i>Aktifkan notifikasi</button></div>';
     echo '<div id="lcPeta" style="height:320px" class="mt-4 overflow-hidden rounded-2xl border border-gray-200"></div>';
     echo '<div id="lcLog" class="mt-3 text-xs text-gray-500"></div>';
-    echo '<script src="' . BASE_URL . '/assets/js/lacak.js" data-base="' . e(BASE_URL) . '"></script>';
+    echo '<script src="' . BASE_PATH . '/assets/js/lacak.js" data-base="' . e(BASE_PATH) . '"></script>';
     echo '<script>window.addEventListener("load",function(){var C=' . json_encode($kj, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ',auto=' . ($otomatis ? 'true' : 'false') . ';'
         . 'var $=function(i){return document.getElementById(i);};var stat=document.querySelectorAll("#lcInfo + div .text-xl");'
         . 'if(typeof L==="undefined"||typeof Peta==="undefined"){$("lcPeta").textContent="Peta tidak dapat dimuat (berkas Leaflet belum ada di server), pelacakan tetap berjalan.";Peta={buat:function(){return {fitBounds:function(){}};},sekolah:function(){},titik:function(){return {setLatLng:function(){}};}};window.L=window.L||{circle:function(){return {addTo:function(){return {setLatLng:function(){return {setRadius:function(){}};}};}};}};}'

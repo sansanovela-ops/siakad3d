@@ -46,7 +46,7 @@ $zona = db_all('SELECT nama, lat, lng, radius_m FROM lacak_zona WHERE aktif = 1'
 <script>
 window.addEventListener('load', function () {
     var SCH = <?= json_encode($sch) ?>, ZONA = <?= json_encode($zona, JSON_UNESCAPED_UNICODE) ?>, CSRF = <?= json_encode(csrf_token()) ?>;
-    var URL_API = <?= json_encode(BASE_URL . '/api/lacak_status.php') ?>, URL_RIWAYAT = <?= json_encode(BASE_URL . '/pages/sdm/lacak_riwayat.php') ?>, HARI = <?= json_encode(date('Y-m-d')) ?>;
+    var URL_API = <?= json_encode(BASE_PATH . '/api/lacak_status.php') ?>, URL_RIWAYAT = <?= json_encode(BASE_PATH . '/pages/sdm/lacak_riwayat.php') ?>, HARI = <?= json_encode(date('Y-m-d')) ?>;
     var map = null;
     if (typeof L !== 'undefined' && typeof Peta !== 'undefined') { map = Peta.buat('lvPeta', SCH.lat, SCH.lng, 17); Peta.sekolah(map, SCH); ZONA.forEach(function (z) { Peta.zona(map, z); }); }
     else { var pb = document.getElementById('lvPeta'); pb.style.cssText += ';display:flex;align-items:center;justify-content:center;padding:16px;text-align:center'; pb.textContent = 'Peta tidak dapat dimuat: berkas assets/vendor/leaflet dan assets/js/peta.js belum ada di server. Unggah folder tersebut, lalu muat ulang. Daftar guru di samping tetap berfungsi.'; }

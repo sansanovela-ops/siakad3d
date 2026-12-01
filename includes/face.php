@@ -186,7 +186,7 @@ function presensi_terlalu_banyak_gagal(): bool
 /** Tag <script> untuk halaman yang memakai kamera/wajah (dimuat hanya di halaman tersebut). */
 function wajah_scripts(): string
 {
-    $b = e(BASE_URL);
+    $b = e(BASE_PATH);
     return '<script src="' . $b . '/assets/vendor/face-api/face-api.js"></script>'
         . '<script src="' . $b . '/assets/js/wajah.js" data-base="' . $b . '"></script>';
 }
