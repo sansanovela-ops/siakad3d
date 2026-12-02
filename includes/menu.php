@@ -64,6 +64,11 @@ function app_menu(): array
                 $item('Kalender Akademik', 'pages/siakad/kalender.php', 'fa-calendar'),
                 $item('Laporan Akademik', 'pages/siakad/laporan.php', 'fa-chart-pie'),
             ]],
+            ['PPDB', [
+                $item('Dashboard PPDB', 'pages/ppdb/index.php', 'fa-bullhorn'),
+                $item('Data Pendaftar', 'pages/ppdb/pendaftar.php', 'fa-users-viewfinder', ['pages/ppdb/detail.php']),
+                $item('Pengaturan PPDB', 'pages/ppdb/pengaturan.php', 'fa-sliders'),
+            ]],
             ['Sistem', [
                 $item('Akun Pengguna', 'pages/users.php', 'fa-users-gear'),
                 $item('Pengaturan', 'pages/pengaturan.php', 'fa-gear'),
@@ -100,6 +105,10 @@ function app_menu(): array
                 $item('Tugas', 'pages/siakad/tugas.php', 'fa-list-check'),
                 $item('Rapor', 'pages/siakad/rapor.php', 'fa-file-lines', ['pages/siakad/rapor_cetak.php']),
                 $item('Laporan Akademik', 'pages/siakad/laporan.php', 'fa-chart-pie'),
+            ]],
+            ['PPDB', [
+                $item('Dashboard PPDB', 'pages/ppdb/index.php', 'fa-bullhorn'),
+                $item('Data Pendaftar', 'pages/ppdb/pendaftar.php', 'fa-users-viewfinder', ['pages/ppdb/detail.php']),
             ]],
             ['Akun', [$item('Ubah Password', 'pages/ganti_password.php', 'fa-key', ['pages/kepala_sekolah/ubah_password.php'])]],
         ];

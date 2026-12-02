@@ -131,6 +131,13 @@ generate_csrf_token();
                 </button>
             </form>
 
+            <?php if (setting('ppdb_buka', '1') === '1'): ?>
+            <div class="border-t border-gray-100 pt-4 text-center text-sm text-gray-600">
+                Orang tua calon siswa baru?
+                <a href="../ppdb/" class="font-bold text-green-700 hover:underline">Buka PPDB Online <span aria-hidden="true">&rarr;</span></a>
+            </div>
+            <?php endif; ?>
+
         </div>
     </div>
 

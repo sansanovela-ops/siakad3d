@@ -944,5 +944,160 @@ SQL, $sub);
         $n = db_exec("UPDATE pengaturan SET nilai = 'SD, SMP, SMA Terbuka' WHERE kunci = 'nama_sekolah' AND nilai = 'SD Unggulan Muhammadiyah Kretek'");
         $log[] = '  + nama sekolah bawaan diperbarui menjadi "SD, SMP, SMA Terbuka" (bila belum diubah)';
     },
-];
 
+    '012_ppdb' => function (array &$log) {
+        mg_create(<<<'SQL'
+CREATE TABLE IF NOT EXISTS ppdb_gelombang (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(80) NOT NULL,
+    tgl_buka DATE NOT NULL,
+    tgl_tutup DATE NOT NULL,
+    tgl_tes DATE NULL,
+    tgl_pengumuman DATE NULL,
+    kuota INT UNSIGNED NOT NULL DEFAULT 0,
+    biaya INT UNSIGNED NOT NULL DEFAULT 0,
+    aktif TINYINT(1) NOT NULL DEFAULT 1
+) {ENGINE}
+SQL);
+        mg_create(<<<'SQL'
+CREATE TABLE IF NOT EXISTS ppdb_program (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(80) NOT NULL,
+    keterangan VARCHAR(300) NULL,
+    kuota INT UNSIGNED NOT NULL DEFAULT 0,
+    urutan INT NOT NULL DEFAULT 0,
+    aktif TINYINT(1) NOT NULL DEFAULT 1
+) {ENGINE}
+SQL);
+        mg_create(<<<'SQL'
+CREATE TABLE IF NOT EXISTS ppdb_pendaftar (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    no_daftar VARCHAR(30) NOT NULL,
+    id_gelombang INT UNSIGNED NULL,
+    id_program INT UNSIGNED NULL,
+    jalur VARCHAR(60) NULL,
+    status ENUM('Pending','Terverifikasi','Diterima','Cadangan','Ditolak','Mundur') NOT NULL DEFAULT 'Pending',
+    password_hash VARCHAR(255) NOT NULL,
+    nama VARCHAR(100) NOT NULL,
+    nisn VARCHAR(20) NULL,
+    nis_lokal VARCHAR(20) NULL,
+    nik VARCHAR(20) NULL,
+    kewarganegaraan VARCHAR(10) NULL,
+    jk ENUM('L','P') NOT NULL,
+    tempat_lahir VARCHAR(60) NULL,
+    tgl_lahir DATE NULL,
+    agama VARCHAR(20) NULL,
+    no_hp VARCHAR(20) NULL,
+    email VARCHAR(100) NULL,
+    anak_ke TINYINT UNSIGNED NULL,
+    jml_saudara TINYINT UNSIGNED NULL,
+    asal_sekolah VARCHAR(120) NULL,
+    npsn_asal VARCHAR(20) NULL,
+    status_tinggal VARCHAR(40) NULL,
+    provinsi VARCHAR(60) NULL,
+    kabupaten VARCHAR(60) NULL,
+    kecamatan VARCHAR(60) NULL,
+    desa VARCHAR(60) NULL,
+    jalan VARCHAR(200) NULL,
+    kode_pos VARCHAR(10) NULL,
+    no_kk VARCHAR(20) NULL,
+    tambahan MEDIUMTEXT NULL,
+    rata_rapor DECIMAL(5,2) NULL,
+    catatan_admin VARCHAR(500) NULL,
+    diproses_oleh VARCHAR(15) NULL,
+    diproses_pada DATETIME NULL,
+    id_siswa INT UNSIGNED NULL,
+    ip VARCHAR(45) NULL,
+    dibuat TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    diubah TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_ppdb_no (no_daftar),
+    INDEX idx_ppdb_status (status),
+    INDEX idx_ppdb_gel (id_gelombang),
+    INDEX idx_ppdb_nisn (nisn),
+    INDEX idx_ppdb_ip (ip, dibuat)
+) {ENGINE}
+SQL);
+        mg_create(<<<'SQL'
+CREATE TABLE IF NOT EXISTS ppdb_ortu (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_pendaftar INT UNSIGNED NOT NULL,
+    jenis ENUM('Ayah','Ibu','Wali') NOT NULL,
+    status VARCHAR(30) NULL,
+    nama VARCHAR(100) NULL,
+    kewarganegaraan VARCHAR(10) NULL,
+    nik VARCHAR(20) NULL,
+    tempat_lahir VARCHAR(60) NULL,
+    tgl_lahir DATE NULL,
+    pendidikan VARCHAR(40) NULL,
+    pekerjaan VARCHAR(60) NULL,
+    penghasilan VARCHAR(40) NULL,
+    no_hp VARCHAR(20) NULL,
+    domisili VARCHAR(20) NULL,
+    status_tinggal VARCHAR(40) NULL,
+    provinsi VARCHAR(60) NULL,
+    kabupaten VARCHAR(60) NULL,
+    kecamatan VARCHAR(60) NULL,
+    desa VARCHAR(60) NULL,
+    jalan VARCHAR(200) NULL,
+    kode_pos VARCHAR(10) NULL,
+    UNIQUE KEY uq_ppdb_ortu (id_pendaftar, jenis),
+    FOREIGN KEY (id_pendaftar) REFERENCES ppdb_pendaftar(id) ON DELETE CASCADE ON UPDATE CASCADE
+) {ENGINE}
+SQL);
+        mg_create(<<<'SQL'
+CREATE TABLE IF NOT EXISTS ppdb_rapor (
+    id_pendaftar INT UNSIGNED NOT NULL,
+    mapel VARCHAR(40) NOT NULL,
+    semester TINYINT UNSIGNED NOT NULL,
+    nilai DECIMAL(5,2) NOT NULL,
+    PRIMARY KEY (id_pendaftar, mapel, semester),
+    FOREIGN KEY (id_pendaftar) REFERENCES ppdb_pendaftar(id) ON DELETE CASCADE ON UPDATE CASCADE
+) {ENGINE}
+SQL);
+        mg_create(<<<'SQL'
+CREATE TABLE IF NOT EXISTS ppdb_dokumen (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    id_pendaftar INT UNSIGNED NOT NULL,
+    jenis VARCHAR(20) NOT NULL,
+    path VARCHAR(200) NOT NULL,
+    asli VARCHAR(150) NULL,
+    ukuran INT UNSIGNED NOT NULL DEFAULT 0,
+    status ENUM('Menunggu','Valid','Tidak valid') NOT NULL DEFAULT 'Menunggu',
+    catatan VARCHAR(200) NULL,
+    diunggah TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_ppdb_dok (id_pendaftar, jenis),
+    FOREIGN KEY (id_pendaftar) REFERENCES ppdb_pendaftar(id) ON DELETE CASCADE ON UPDATE CASCADE
+) {ENGINE}
+SQL);
+
+        $thn = (int)date('Y') + ((int)date('n') >= 7 ? 1 : 0);
+        foreach ([
+            ['ppdb', 'ppdb_buka', '1'],
+            ['ppdb', 'ppdb_tahun_ajaran', $thn . '/' . ($thn + 1)],
+            ['ppdb', 'ppdb_prefix', 'PPDB'],
+            ['ppdb', 'ppdb_judul', 'Penerimaan Peserta Didik Baru'],
+            ['ppdb', 'ppdb_tagline', 'Bergabunglah bersama kami: belajar berkarakter, berilmu, dan berakhlak mulia.'],
+            ['ppdb', 'ppdb_deskripsi', "Kami membuka pendaftaran peserta didik baru secara online. Isi formulir, unggah berkas, dan pantau status pendaftaran Anda kapan saja dari rumah."],
+            ['ppdb', 'ppdb_syarat', "Fotokopi/scan Kartu Keluarga (KK)\nFotokopi/scan Akta Kelahiran\nIjazah atau Surat Keterangan Lulus (SKL) SD/MI\nPas foto berwarna 3x4 (berseragam sekolah asal)\nRata-rata nilai rapor kelas 5 dan 6 SD/MI\nKartu Indonesia Pintar (KIP) bila ada"],
+            ['ppdb', 'ppdb_alur', "Buat akun & isi formulir pendaftaran online\nLengkapi data diri, orang tua, wali, dan nilai rapor\nUnggah berkas persyaratan\nVerifikasi berkas oleh panitia\nTes / wawancara sesuai jadwal gelombang\nPengumuman hasil seleksi dan daftar ulang"],
+            ['ppdb', 'ppdb_jalur', "Reguler\nPrestasi\nAfirmasi (KIP/KKS/PKH)\nTahfidz"],
+            ['ppdb', 'ppdb_biaya_info', 'Biaya pendaftaran mengikuti ketentuan gelombang. Informasi uang pangkal, SPP, dan perlengkapan akan diumumkan saat daftar ulang.'],
+            ['ppdb', 'ppdb_faq', "Apakah pendaftaran bisa dilakukan dari HP?|Bisa. Seluruh proses pendaftaran, unggah berkas, dan pengecekan status dilakukan online dari HP maupun komputer.\nBerkas apa yang wajib diunggah?|KK, Akta Kelahiran, Ijazah/SKL, dan Pas Foto. Berkas lain bersifat opsional.\nBagaimana cara mengetahui hasil seleksi?|Masuk ke portal pendaftar dengan nomor pendaftaran dan password Anda; status tampil di halaman utama portal setelah pengumuman dibuka.\nLupa password?|Hubungi panitia (kontak di bagian bawah halaman) untuk mengatur ulang password."],
+            ['ppdb', 'ppdb_pengumuman', '0'],
+            ['ppdb', 'ppdb_wa', ''],
+            ['ppdb', 'ppdb_email', ''],
+        ] as [$grp, $k, $v]) {
+            db_exec('INSERT IGNORE INTO pengaturan (kunci, nilai, kelompok) VALUES (?,?,?)', [$k, $v, $grp]);
+        }
+        if (!(int)db_val('SELECT COUNT(*) FROM ppdb_program')) {
+            db_exec("INSERT INTO ppdb_program (nama, keterangan, kuota, urutan) VALUES ('Reguler', 'Kelas reguler dengan kurikulum nasional dan pembinaan karakter.', 96, 1), ('Boarding / Asrama', 'Program asrama dengan pembinaan ibadah, tahfidz, dan belajar terjadwal.', 32, 2)");
+        }
+        if (!(int)db_val('SELECT COUNT(*) FROM ppdb_gelombang')) {
+            $a = date('Y-m-d');
+            db_exec("INSERT INTO ppdb_gelombang (nama, tgl_buka, tgl_tutup, tgl_tes, tgl_pengumuman, kuota, biaya) VALUES
+                ('Gelombang 1', ?, DATE_ADD(?, INTERVAL 60 DAY), DATE_ADD(?, INTERVAL 70 DAY), DATE_ADD(?, INTERVAL 77 DAY), 64, 150000),
+                ('Gelombang 2', DATE_ADD(?, INTERVAL 61 DAY), DATE_ADD(?, INTERVAL 120 DAY), DATE_ADD(?, INTERVAL 130 DAY), DATE_ADD(?, INTERVAL 137 DAY), 64, 200000)", [$a, $a, $a, $a, $a, $a, $a, $a]);
+        }
+        $log[] = '  + modul PPDB: tabel gelombang, program, pendaftar, orang tua, rapor, dokumen + pengaturan bawaan';
+    },
+];

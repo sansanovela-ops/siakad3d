@@ -27,7 +27,7 @@ Akun demo **tidak ditampilkan di sini**. Hubungi via WhatsApp untuk mendapatkan 
 
 ## 📑 Daftar isi
 
-[Kenapa aplikasi ini?](#-kenapa-aplikasi-ini) · [Monitoring Kelas 3D](#-monitoring-kelas-3d) · [Fitur lengkap](#-fitur-lengkap) · [Galeri tampilan](#-galeri-tampilan) · [Peran pengguna](#-peran-pengguna) · [Pasang](#-pasang-di-komputer-sendiri) · [Windows](#-windows) · [Linux](#-linux-ubuntudebian-fedora-aapanel) · [macOS](#-macos) · [Setelah terpasang](#-setelah-terpasang-pengaturan-awal) · [Produksi](#-catatan-produksi) · [Pemecahan masalah](#-pemecahan-masalah)
+[Kenapa aplikasi ini?](#-kenapa-aplikasi-ini) · [Monitoring Kelas 3D](#-monitoring-kelas-3d) · [Fitur lengkap](#-fitur-lengkap) · [PPDB Online](#-ppdb-online-penerimaan-siswa-baru) · [Galeri tampilan](#-galeri-tampilan) · [Peran pengguna](#-peran-pengguna) · [Pasang](#-pasang-di-komputer-sendiri) · [Windows](#-windows) · [Linux](#-linux-ubuntudebian-fedora-aapanel) · [macOS](#-macos) · [Setelah terpasang](#-setelah-terpasang-pengaturan-awal) · [Produksi](#-catatan-produksi) · [Pemecahan masalah](#-pemecahan-masalah)
 
 ---
 
@@ -146,6 +146,13 @@ Guru memotret suasana kelas lewat **Check-in Kelas** (kamera + lokasi wajib di a
 <tr><td width="50%" valign="top"><img src="docs/screenshots/58-laporan-akademik.jpg" alt="Laporan akademik"><br><sub><b>Laporan akademik</b></sub></td><td></td></tr>
 </table>
 
+### 🎓 PPDB Online (penerimaan siswa baru)
+* **Landing page publik** di `/ppdb/` (hero, gelombang berjalan dengan hitung mundur, program & kuota, jalur, alur, syarat, biaya, FAQ) yang seluruh isinya diatur dari admin.
+* **Pendaftaran mandiri**: orang tua membuat akun, lalu mengisi **6 tab**: Data Diri, Data Ayah, Data Ibu, Data Wali, Data Rapor, dan Data Dokumen (unggah PDF/JPG/PNG, maks. 3 MB), dengan **bar kelengkapan** dan **cetak bukti pendaftaran**.
+* **Panel admin**: dashboard statistik, daftar pendaftar dengan filter dan **ekspor Excel**, verifikasi dokumen satu per satu, ubah status (Pending, Terverifikasi, Cadangan, Ditolak, Mundur) termasuk massal, dan **Terima & Jadikan Siswa** (otomatis membuat data siswa, kelas, dan mutasi "Masuk").
+* **Pengaturan**: saklar buka/tutup, gelombang (tanggal & biaya), program/kelas (kuota), jalur, dan umumkan hasil seleksi.
+* Aman: login pendaftar dengan pembatasan percobaan, CSRF, berkas di luar akses web, dan akun pendaftar terpisah dari akun guru/siswa.
+
 ### ⚙️ Sistem
 * **Pengguna & hak akses**, **audit log** semua perubahan penting, dan **ganti sandi** (wajib saat login pertama).
 * **Pengaturan sekolah:** identitas, nama kepala sekolah, jam kerja, tarif potongan, titik GPS dan radius, ambang wajah.
@@ -166,6 +173,15 @@ Guru memotret suasana kelas lewat **Check-in Kelas** (kamera + lokasi wajib di a
 
 <table>
 <tr><td width="50%" valign="top"><img src="docs/screenshots/01-login.jpg" alt="Halaman login"><br><sub><b>Halaman login</b></sub></td><td width="50%" valign="top"><img src="docs/screenshots/02-dashboard-admin.jpg" alt="Dashboard Admin: donat kehadiran, pelacakan langsung, ringkasan gaji"><br><sub><b>Dashboard Admin: donat kehadiran, pelacakan langsung, ringkasan gaji</b></sub></td></tr>
+</table>
+
+### 🎓 PPDB Online
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/90-ppdb-landing.jpg" alt="Landing page PPDB"><br><sub><b>Landing page PPDB</b></sub></td><td width="50%" valign="top"><img src="docs/screenshots/91-ppdb-daftar.jpg" alt="Buat akun pendaftaran"><br><sub><b>Buat akun pendaftaran</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/92-ppdb-portal-diri.jpg" alt="Portal pendaftar: Data Diri"><br><sub><b>Portal pendaftar: Data Diri</b></sub></td><td width="50%" valign="top"><img src="docs/screenshots/93-ppdb-portal-dokumen.jpg" alt="Portal pendaftar: Data Dokumen"><br><sub><b>Portal pendaftar: Data Dokumen</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/94-ppdb-admin-dashboard.jpg" alt="Dashboard PPDB"><br><sub><b>Dashboard PPDB (admin)</b></sub></td><td width="50%" valign="top"><img src="docs/screenshots/95-ppdb-admin-pendaftar.jpg" alt="Data pendaftar"><br><sub><b>Data pendaftar</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/96-ppdb-admin-detail.jpg" alt="Detail pendaftar"><br><sub><b>Detail & keputusan</b></sub></td><td width="50%" valign="top"><img src="docs/screenshots/97-ppdb-admin-pengaturan.jpg" alt="Pengaturan PPDB"><br><sub><b>Pengaturan PPDB</b></sub></td></tr>
 </table>
 
 ### 🧑‍💼 Kepala Sekolah
@@ -363,7 +379,8 @@ Buka **http://localhost:8000/**.
 2. **Pengaturan:** isi identitas sekolah, nama kepala sekolah, jam masuk/hari kerja, tarif dan tingkatan potongan terlambat. Unggah **logo & favicon** di tab *Logo & Favicon*.
 3. **Tahun Ajaran:** buat tahun ajaran dan dua semester, tandai aktif. Isi **Kalender** (hari libur).
 4. **Jabatan** dan **Tunjangan**, lalu **Data Guru** dan akun guru.
-5. **Kelas**, **Siswa** (atau impor CSV), **Mapel**, **Penugasan**, dan **Jadwal**.
+5. **Kelas**, **Siswa** (atau impor Excel/CSV), **Mapel**, **Penugasan**, dan **Jadwal**.
+6. **PPDB** (opsional): buka *PPDB › Pengaturan PPDB*, isi tahun ajaran, WhatsApp/email panitia, cek gelombang dan program, lalu bagikan alamat `https://domain-anda/ppdb/`.
 
 ### Presensi wajah, lokasi, dan barcode (wajib dibaca)
 
@@ -422,6 +439,8 @@ Pengaturan › Check-in Kelas mengatur jendela waktu check-in dan toleransi terl
 
 ```bash
 php tests/PayrollEngineTest.php    # 52 uji rumus gaji
+php tests/XlsxTest.php             # uji pembaca/penulis Excel
+php tests/PpdbTest.php             # uji logika PPDB
 ```
 
 Pustaka pengenalan wajah, QR, barcode, dan peta disertakan lokal di `assets/vendor/` (tanpa CDN), termasuk model wajah ±7 MB, jadi **pastikan folder `assets/` ikut terunggah**.
