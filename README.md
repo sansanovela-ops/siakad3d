@@ -27,7 +27,7 @@ Akun demo **tidak ditampilkan di sini**. Hubungi via WhatsApp untuk mendapatkan 
 
 ## 📑 Daftar isi
 
-[Kenapa aplikasi ini?](#-kenapa-aplikasi-ini) · [Monitoring Kelas 3D](#-monitoring-kelas-3d) · [Fitur lengkap](#-fitur-lengkap) · [PPDB Online](#-ppdb-online-penerimaan-siswa-baru) · [Galeri tampilan](#-galeri-tampilan) · [Peran pengguna](#-peran-pengguna) · [Pasang](#-pasang-di-komputer-sendiri) · [Windows](#-windows) · [Linux](#-linux-ubuntudebian-fedora-aapanel) · [macOS](#-macos) · [Setelah terpasang](#-setelah-terpasang-pengaturan-awal) · [Produksi](#-catatan-produksi) · [Pemecahan masalah](#-pemecahan-masalah)
+[Kenapa aplikasi ini?](#-kenapa-aplikasi-ini) · [Monitoring Kelas 3D](#-monitoring-kelas-3d) · [Fitur lengkap](#-fitur-lengkap) · [PPDB Online](#-ppdb-online-penerimaan-siswa-baru) · [Website Sekolah](#-website-sekolah-halaman-publik) · [Galeri tampilan](#-galeri-tampilan) · [Peran pengguna](#-peran-pengguna) · [Pasang](#-pasang-di-komputer-sendiri) · [Windows](#-windows) · [Linux](#-linux-ubuntudebian-fedora-aapanel) · [macOS](#-macos) · [Setelah terpasang](#-setelah-terpasang-pengaturan-awal) · [Produksi](#-catatan-produksi) · [Pemecahan masalah](#-pemecahan-masalah)
 
 ---
 
@@ -153,6 +153,12 @@ Guru memotret suasana kelas lewat **Check-in Kelas** (kamera + lokasi wajib di a
 * **Pengaturan**: saklar buka/tutup, gelombang (tanggal & biaya), program/kelas (kuota), jalur, dan umumkan hasil seleksi.
 * Aman: login pendaftar dengan pembatasan percobaan, CSRF, berkas di luar akses web, dan akun pendaftar terpisah dari akun guru/siswa.
 
+### 🌐 Website Sekolah (halaman publik)
+* **Halaman depan domain** untuk pengunjung yang belum login: hero, tombol **Portal Sekolah** (login SIAKAD) dan **PPDB**, angka **jumlah murid** dan **jumlah guru** yang otomatis mengikuti data SIAKAD, sambutan kepala sekolah, keunggulan, pengumuman, agenda, berita, ekstrakurikuler, prestasi, galeri, dan peta lokasi.
+* **Halaman lengkap:** Profil Sekolah (sejarah, visi, misi, tujuan, nilai, struktur organisasi), Jumlah Murid (per tingkat dan kelas, laki-laki/perempuan), Guru & Staf (direktori dengan pencarian, hanya nama, jabatan, mata pelajaran), Sarana & Prasarana (jumlah unit dan kondisi), Berita, Pengumuman, Agenda, Galeri (lightbox), Ekstrakurikuler, Prestasi, Unduhan, dan Kontak (formulir pesan).
+* **Admin mudah:** menu *Website Sekolah* untuk menulis berita, mengelola semua konten (terbit/draf, unggah gambar atau dokumen), membaca pesan pengunjung, dan mengatur identitas, profil, foto kepala sekolah, gambar latar, media sosial, serta peta.
+* Aman: seluruh keluaran di-escape, unggahan divalidasi dan disimpan di luar akses web, formulir kontak memakai CSRF, kolom jebakan bot, dan batas 5 pesan per IP per jam. Direktori guru dapat dimatikan dan halaman depan dapat dikembalikan ke alur lama dari *Website › Pengaturan*.
+
 ### ⚙️ Sistem
 * **Pengguna & hak akses**, **audit log** semua perubahan penting, dan **ganti sandi** (wajib saat login pertama).
 * **Pengaturan sekolah:** identitas, nama kepala sekolah, jam kerja, tarif potongan, titik GPS dan radius, ambang wajah.
@@ -182,6 +188,15 @@ Guru memotret suasana kelas lewat **Check-in Kelas** (kamera + lokasi wajib di a
 <tr><td width="50%" valign="top"><img src="docs/screenshots/92-ppdb-portal-diri.jpg" alt="Portal pendaftar: Data Diri"><br><sub><b>Portal pendaftar: Data Diri</b></sub></td><td width="50%" valign="top"><img src="docs/screenshots/93-ppdb-portal-dokumen.jpg" alt="Portal pendaftar: Data Dokumen"><br><sub><b>Portal pendaftar: Data Dokumen</b></sub></td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screenshots/94-ppdb-admin-dashboard.jpg" alt="Dashboard PPDB"><br><sub><b>Dashboard PPDB (admin)</b></sub></td><td width="50%" valign="top"><img src="docs/screenshots/95-ppdb-admin-pendaftar.jpg" alt="Data pendaftar"><br><sub><b>Data pendaftar</b></sub></td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screenshots/96-ppdb-admin-detail.jpg" alt="Detail pendaftar"><br><sub><b>Detail & keputusan</b></sub></td><td width="50%" valign="top"><img src="docs/screenshots/97-ppdb-admin-pengaturan.jpg" alt="Pengaturan PPDB"><br><sub><b>Pengaturan PPDB</b></sub></td></tr>
+</table>
+
+### 🌐 Website Sekolah
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/98-web-beranda.jpg" alt="Beranda website sekolah"><br><sub><b>Beranda (tombol Portal Sekolah, PPDB, jumlah murid & guru)</b></sub></td><td width="50%" valign="top"><img src="docs/screenshots/99-web-beranda-hp.jpg" alt="Beranda di HP"><br><sub><b>Tampilan HP</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/100-web-profil.jpg" alt="Profil sekolah"><br><sub><b>Profil sekolah</b></sub></td><td width="50%" valign="top"><img src="docs/screenshots/101-web-murid.jpg" alt="Jumlah murid"><br><sub><b>Jumlah murid per tingkat dan kelas</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/102-web-sarpras.jpg" alt="Sarana dan prasarana"><br><sub><b>Sarana & prasarana</b></sub></td><td width="50%" valign="top"><img src="docs/screenshots/103-web-admin-dashboard.jpg" alt="Dashboard admin website"><br><sub><b>Dashboard admin website</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screenshots/104-web-admin-pengaturan.jpg" alt="Pengaturan website"><br><sub><b>Pengaturan website</b></sub></td><td></td></tr>
 </table>
 
 ### 🧑‍💼 Kepala Sekolah
@@ -381,6 +396,7 @@ Buka **http://localhost:8000/**.
 4. **Jabatan** dan **Tunjangan**, lalu **Data Guru** dan akun guru.
 5. **Kelas**, **Siswa** (atau impor Excel/CSV), **Mapel**, **Penugasan**, dan **Jadwal**.
 6. **PPDB** (opsional): buka *PPDB › Pengaturan PPDB*, isi tahun ajaran, WhatsApp/email panitia, cek gelombang dan program, lalu bagikan alamat `https://domain-anda/ppdb/`.
+7. **Website sekolah** (opsional): jalankan *Sistem › Pemeliharaan › Jalankan Pembaruan*, lalu buka *Website Sekolah › Pengaturan Website*. Isi NPSN, alamat, WhatsApp, foto kepala sekolah, media sosial dan kode peta, kemudian ganti teks contoh (sejarah, sambutan, visi/misi, sarana, ekstrakurikuler) dengan data sekolah Anda. Pengunjung yang belum login akan melihat website di alamat utama; tombol **Portal Sekolah** menuju `/auth/login.php`. Untuk kembali ke halaman login langsung, matikan *Jadikan website sebagai halaman depan*.
 
 ### Presensi wajah, lokasi, dan barcode (wajib dibaca)
 
@@ -441,6 +457,7 @@ Pengaturan › Check-in Kelas mengatur jendela waktu check-in dan toleransi terl
 php tests/PayrollEngineTest.php    # 52 uji rumus gaji
 php tests/XlsxTest.php             # uji pembaca/penulis Excel
 php tests/PpdbTest.php             # uji logika PPDB
+php tests/WebTest.php              # uji fungsi website sekolah
 ```
 
 Pustaka pengenalan wajah, QR, barcode, dan peta disertakan lokal di `assets/vendor/` (tanpa CDN), termasuk model wajah ±7 MB, jadi **pastikan folder `assets/` ikut terunggah**.

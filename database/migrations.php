@@ -1100,4 +1100,79 @@ SQL);
         }
         $log[] = '  + modul PPDB: tabel gelombang, program, pendaftar, orang tua, rapor, dokumen + pengaturan bawaan';
     },
+
+    '013_web_sekolah' => function (array &$log) {
+        mg_create(<<<'SQL'
+CREATE TABLE IF NOT EXISTS web_item (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    jenis VARCHAR(20) NOT NULL,
+    judul VARCHAR(200) NOT NULL,
+    slug VARCHAR(220) NULL,
+    kategori VARCHAR(60) NULL,
+    ringkas VARCHAR(400) NULL,
+    isi MEDIUMTEXT NULL,
+    gambar VARCHAR(60) NULL,
+    berkas VARCHAR(60) NULL,
+    berkas_asli VARCHAR(150) NULL,
+    tgl DATETIME NULL,
+    tgl2 DATE NULL,
+    extra VARCHAR(160) NULL,
+    extra2 VARCHAR(160) NULL,
+    jumlah INT NOT NULL DEFAULT 0,
+    urutan INT NOT NULL DEFAULT 0,
+    status ENUM('terbit','draf') NOT NULL DEFAULT 'terbit',
+    dilihat INT UNSIGNED NOT NULL DEFAULT 0,
+    dibuat TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_web_slug (jenis, slug),
+    INDEX idx_web_jenis (jenis, status, tgl)
+) {ENGINE}
+SQL);
+        mg_create(<<<'SQL'
+CREATE TABLE IF NOT EXISTS web_pesan (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    kontak VARCHAR(100) NULL,
+    subjek VARCHAR(150) NULL,
+    pesan TEXT NOT NULL,
+    ip VARCHAR(45) NULL,
+    dibaca TINYINT(1) NOT NULL DEFAULT 0,
+    dibuat TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_pesan_dibaca (dibaca, dibuat)
+) {ENGINE}
+SQL);
+
+        if (!(int)db_val('SELECT COUNT(*) FROM web_item')) {
+            $kini = date('Y-m-d H:i:s');
+            $ins = fn(array $r) => db_exec(
+                'INSERT INTO web_item (jenis, judul, slug, kategori, ringkas, isi, tgl, extra, extra2, jumlah, urutan, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+                [$r[0], $r[1], $r[2] ?? null, $r[3] ?? null, $r[4] ?? null, $r[5] ?? null, $r[6] ?? null, $r[7] ?? null, $r[8] ?? null, $r[9] ?? 0, $r[10] ?? 0, 'terbit']
+            );
+            $ins(['berita', 'Selamat Datang di Website Resmi Sekolah', 'selamat-datang-di-website-resmi-sekolah', 'Info', 'Website sekolah kini hadir untuk memudahkan orang tua, siswa, dan masyarakat mengakses informasi kegiatan serta layanan sekolah.', "Website sekolah kini hadir untuk memudahkan orang tua, siswa, dan masyarakat mengakses informasi kegiatan serta layanan sekolah.\n\n## Yang bisa Anda temukan\n\n- Profil, visi, dan misi sekolah\n- Data jumlah murid dan guru\n- Sarana dan prasarana\n- Berita, pengumuman, agenda, dan galeri kegiatan\n- Portal sekolah dan pendaftaran PPDB online\n\nBerita ini adalah contoh. Admin dapat menghapus atau menggantinya dari menu Website › Kelola Konten.", $kini]);
+            $ins(['pengumuman', 'Pendaftaran Peserta Didik Baru (PPDB) Online', 'pendaftaran-peserta-didik-baru-ppdb-online', null, null, "Pendaftaran peserta didik baru dilakukan secara online melalui menu PPDB di website ini. Silakan membuat akun pendaftaran, melengkapi data, dan mengunggah berkas persyaratan.\n\nPantau status pendaftaran dari portal pendaftar. Hubungi panitia bila ada kendala.", $kini, 'Calon peserta didik & orang tua']);
+            foreach ([
+                ['Pramuka', 'Melatih kemandirian, kepemimpinan, dan kecintaan pada alam melalui kegiatan kepanduan.', 1],
+                ['Tahfidz & Seni Islami', 'Pembinaan hafalan Al-Qur\'an, tilawah, dan seni Islami.', 2],
+                ['Olahraga', 'Latihan olahraga prestasi dan kebugaran jasmani.', 3],
+                ['Pidato & Literasi', 'Melatih kemampuan berbicara, menulis, dan berpikir kritis.', 4],
+            ] as $e) {
+                $ins(['ekskul', $e[0], null, null, $e[1], null, null, null, null, 0, $e[2]]);
+            }
+            foreach ([
+                ['Ruang Kelas', 'Ruang Pembelajaran', 'Baik', 'Ruang belajar dengan papan tulis, meja kursi siswa, dan ventilasi baik.', 1],
+                ['Laboratorium IPA', 'Ruang Pembelajaran', 'Baik', 'Praktikum sains dengan peralatan dasar IPA.', 2],
+                ['Laboratorium Komputer', 'Teknologi', 'Baik', 'Pembelajaran TIK dan asesmen berbasis komputer.', 3],
+                ['Perpustakaan', 'Ruang Penunjang', 'Baik', 'Koleksi buku pelajaran, referensi, dan bacaan literasi.', 4],
+                ['Masjid / Mushala', 'Ibadah', 'Baik', 'Tempat shalat berjamaah dan kegiatan keagamaan.', 5],
+                ['Lapangan Olahraga', 'Olahraga & Lapangan', 'Baik', 'Sarana olahraga dan upacara bendera.', 6],
+                ['Ruang UKS', 'Ruang Penunjang', 'Baik', 'Pertolongan pertama dan layanan kesehatan sekolah.', 7],
+                ['Toilet Siswa', 'Ruang Penunjang', 'Baik', 'Sanitasi bersih untuk siswa putra dan putri.', 8],
+            ] as $s) {
+                $ins(['sarpras', $s[0], null, $s[1], $s[3], null, null, $s[2], null, 1, $s[4]]);
+            }
+        }
+
+        $alamat = (string)db_val("SELECT nilai FROM pengaturan WHERE kunci = 'alamat_sekolah'");
+        db_exec("INSERT IGNORE INTO pengaturan (kunci, nilai, kelompok) VALUES ('web_halaman_depan', '1', 'web'), ('web_guru_direktori', '1', 'web')");
+        $log[] = '  + website sekolah: tabel web_item (berita, pengumuman, agenda, galeri, ekskul, prestasi, sarpras, unduhan) & web_pesan + contoh isi awal';
+    },
 ];

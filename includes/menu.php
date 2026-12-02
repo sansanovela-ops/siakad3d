@@ -69,6 +69,12 @@ function app_menu(): array
                 $item('Data Pendaftar', 'pages/ppdb/pendaftar.php', 'fa-users-viewfinder', ['pages/ppdb/detail.php']),
                 $item('Pengaturan PPDB', 'pages/ppdb/pengaturan.php', 'fa-sliders'),
             ]],
+            ['Website Sekolah', [
+                $item('Dashboard Website', 'pages/web/index.php', 'fa-globe'),
+                $item('Kelola Konten', 'pages/web/konten.php', 'fa-pen-ruler', ['pages/web/konten_edit.php']),
+                $item('Pesan Masuk', 'pages/web/pesan.php', 'fa-inbox'),
+                $item('Pengaturan Website', 'pages/web/pengaturan.php', 'fa-sliders'),
+            ]],
             ['Sistem', [
                 $item('Akun Pengguna', 'pages/users.php', 'fa-users-gear'),
                 $item('Pengaturan', 'pages/pengaturan.php', 'fa-gear'),

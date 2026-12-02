@@ -12,7 +12,7 @@
         "ext-zip": "Diperlukan untuk ekspor/impor Excel (.xlsx); tanpa ini ekspor turun ke CSV"
     },
     "scripts": {
-        "test": ["php tests/PayrollEngineTest.php", "php tests/XlsxTest.php", "php tests/PpdbTest.php"],
+        "test": ["php tests/PayrollEngineTest.php", "php tests/XlsxTest.php", "php tests/PpdbTest.php", "php tests/WebTest.php"],
         "install-app": "php install/install.php"
     }
 }

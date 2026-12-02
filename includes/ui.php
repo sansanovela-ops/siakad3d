@@ -127,7 +127,7 @@ function ui_field(string $name, string $label, $value = '', array $o = []): void
         } elseif ($type === 'textarea') {
             echo '<textarea id="' . e($id) . '" name="' . e($name) . '" rows="' . (int)($o['rows'] ?? 3) . '" class="' . UI_INPUT_CLS . '"' . $attr . '>' . e($value) . '</textarea>';
         } else {
-            $t = in_array($type, ['text', 'number', 'date', 'time', 'email', 'tel', 'password', 'month', 'file'], true) ? $type : 'text';
+            $t = in_array($type, ['text', 'number', 'date', 'time', 'email', 'tel', 'password', 'month', 'file', 'datetime-local'], true) ? $type : 'text';
             $v = $t === 'file' || $t === 'password' ? '' : ' value="' . e($value) . '"';
             echo '<input type="' . $t . '" id="' . e($id) . '" name="' . e($name) . '"' . $v . ' class="' . UI_INPUT_CLS . '"' . $attr . '>';
         }
@@ -248,6 +248,16 @@ function post_str(string $k, int $max = 255): string
 
 function guard_post(string $backUrl): void
 {
+    // $backUrl biasanya relatif terhadap halaman ini (mis. 'pengaturan.php'); redirect() memakai BASE_URL,
+    // jadi lengkapi dengan folder halaman saat ini agar kembali ke halaman yang benar.
+    if ($backUrl !== '' && !preg_match('#^(https?:)?//#', $backUrl) && $backUrl[0] !== '/') {
+        $dir = '/' . trim(dirname((string)($_SERVER['PHP_SELF'] ?? '')), '/\\');
+        if (BASE_PATH !== '' && str_starts_with($dir, BASE_PATH)) {
+            $dir = substr($dir, strlen(BASE_PATH));
+        }
+        $dir = trim($dir, '/');
+        $backUrl = ($dir !== '' ? $dir . '/' : '') . $backUrl;
+    }
     require_post_csrf($backUrl);
 }
 
